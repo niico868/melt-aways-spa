@@ -23,7 +23,6 @@ const PAGES: Entry[] = [
   { path: "/visiting", priority: "0.6", changefreq: "monthly" },
   { path: "/timeline", priority: "0.5", changefreq: "monthly" },
   { path: "/journal", priority: "0.6", changefreq: "weekly" },
-  { path: "/products", priority: "0.4", changefreq: "monthly" },
   { path: "/policies", priority: "0.3", changefreq: "yearly" },
 ];
 

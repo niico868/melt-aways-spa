@@ -171,7 +171,7 @@ export const POLICIES = [
   { title: "Refund Policy", body: "Refunds are reviewed case-by-case and may be subject to consultation outcomes. [Final policy approval pending]" },
   { title: "Health & Safety Disclaimer", body: "Melt Elite Aesthetics does not provide medical diagnosis. All recommendations are made within the scope of consultation-led aesthetic and wellness services." },
   { title: "Results Disclaimer", body: "Results vary by client. No specific outcome is guaranteed. Consistency, lifestyle, and personalised guidance influence results." },
-  { title: "Privacy Policy", body: "Information collected through our forms is used solely to support your consultation and booking experience. We do not share your information with third parties." },
+  { title: "Privacy Policy", body: "Information collected through our forms is used solely to support your consultation and booking experience. We never sell your information. It is shared only with the trusted service providers that store our bookings and send our emails, and only so they can do that work." },
 ];
 
 export type Lead = {
