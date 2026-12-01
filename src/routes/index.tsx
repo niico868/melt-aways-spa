@@ -6,7 +6,7 @@ import {
   ClipboardList, UserCog, Wand2, LineChart, Sprout, Star, Quote,
 } from "lucide-react";
 import { Section, Eyebrow } from "@/components/Section";
-import { REVIEWS, CONCIERGE_WA, CONCIERGE_MESSAGE, waClick } from "@/lib/site";
+import { REVIEWS, SERVICES, CONCIERGE_WA, CONCIERGE_MESSAGE, waClick } from "@/lib/site";
 import { Reveal } from "@/components/motion/Reveal";
 import { CountUp } from "@/components/motion/CountUp";
 import { HeroMedia } from "@/components/HeroCarousel";
@@ -358,7 +358,8 @@ function FeaturedTreatments() {
               <p className="mt-2 text-sm text-taupe leading-relaxed flex-1">{s.desc}</p>
               <div className="mt-5 flex items-center justify-between text-sm">
                 <span className="text-xs uppercase tracking-[0.2em] text-primary/70">Starting with consultation</span>
-                <Link to="/booking" className="text-ink font-medium hover:text-primary inline-flex items-center gap-1 hover:gap-2 transition-all">
+                {/* Pre-select this treatment on the booking page (by its official service name) */}
+                <Link to="/booking" search={{ service: SERVICES.find((x) => x.slug === s.slug)?.name ?? s.name }} className="text-ink font-medium hover:text-primary inline-flex items-center gap-1 hover:gap-2 transition-all">
                   Book <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>

@@ -119,7 +119,7 @@ function TreatmentFinderPage() {
               : "A consultation is required to confirm suitability."}
           </div>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link to="/booking" className="inline-flex items-center gap-2 rounded-full bg-fresh text-fresh-foreground px-7 py-4 font-medium btn-lux soft-shadow">
+            <Link to="/booking" search={{ service: done.suggested }} className="inline-flex items-center gap-2 rounded-full bg-fresh text-fresh-foreground px-7 py-4 font-medium btn-lux soft-shadow">
               Book Consultation <ArrowRight className="w-4 h-4" />
             </Link>
             <a href={waLink(message)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#25D366] text-white px-7 py-4 font-medium hover:opacity-90 lift-on-hover">
