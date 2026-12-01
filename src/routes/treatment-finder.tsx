@@ -33,7 +33,7 @@ const EMPTY: FinderAnswers = {
 // Easy tap questions first, then the suggested plan, and only then contact
 // details. People who have already seen their match are far more likely to
 // finish than people asked for their phone number on screen one.
-const STEPS = ["Your goals", "Target areas", "Your timeline", "Your match", "Health & safety"] as const;
+const STEPS = ["Your goals", "Target areas", "Your timeline", "Your match"] as const;
 const DRAFT_KEY = "mea_finder_draft_v1";
 
 function TreatmentFinderPage() {
@@ -49,7 +49,7 @@ function TreatmentFinderPage() {
       if (!raw) return;
       const d = JSON.parse(raw) as { a?: Partial<FinderAnswers>; step?: number };
       if (d.a) setA((s) => ({ ...s, ...d.a, concerns: "", medications: "", pregnancy: "" }));
-      if (typeof d.step === "number") setStep(Math.min(Math.max(0, d.step), 3)); // health step is never restored
+      if (typeof d.step === "number") setStep(Math.min(Math.max(0, d.step), STEPS.length - 1));
       setRestored(true);
     } catch { /* storage blocked or bad data: start fresh */ }
   }, []);
@@ -117,8 +117,7 @@ function TreatmentFinderPage() {
       case 0: return a.goals.length > 0;
       case 1: return a.targetAreas.length > 0;
       case 2: return a.timeline !== "";
-      case 3: return a.fullName.trim().length > 1 && a.phone.length >= 7 && isValidEmail(a.email);
-      case 4: return a.pregnancy !== "";
+      case 3: return a.fullName.trim().length > 1 && a.phone.length >= 7 && isValidEmail(a.email) && a.pregnancy !== "";
       default: return false;
     }
   })();
@@ -170,7 +169,7 @@ function TreatmentFinderPage() {
         <h1 className="font-serif text-3xl lg:text-5xl text-ink leading-tight">
           Let's point you in the right direction.
         </h1>
-        <p className="mt-3 text-taupe">About 60 seconds. Step {step + 1} of {total}: {STEPS[step]}.</p>
+        <p className="mt-3 text-taupe">About 30 seconds. Step {step + 1} of {total}: {STEPS[step]}.</p>
         {restored && (
           <p className="mt-2 text-sm text-taupe">
             We kept your earlier answers on this device.{" "}
@@ -230,19 +229,16 @@ function TreatmentFinderPage() {
                     <Field label="Age (optional)"><input className={input} inputMode="numeric" value={a.age} onChange={e => update("age", e.target.value)} placeholder="e.g. 32" /></Field>
                     <Field label="Preferred consultation date (optional)"><input type="date" className={input} value={a.preferredDate} onChange={e => update("preferredDate", e.target.value)} /></Field>
                   </div>
-                </div>
-              )}
-              {step === 4 && (
-                <div className="grid gap-5">
-                  <Field label="Are you currently pregnant or breastfeeding?">
+                  {/* The one safety question asked up front. Medications, conditions and
+                      other history are covered at the consultation. */}
+                  <fieldset>
+                    <legend className="text-xs uppercase tracking-[0.18em] text-primary/70 mb-2">Are you currently pregnant or breastfeeding? *</legend>
                     <div className="flex flex-wrap gap-2">
-                      {[{v:"no",label:"No"},{v:"yes",label:"Yes"},{v:"na",label:"Prefer not to say"}].map(o => (
-                        <button key={o.v} onClick={() => update("pregnancy", o.v as any)} className={`px-4 py-2 rounded-full text-sm border ${a.pregnancy === o.v ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:border-primary/40"}`}>{o.label}</button>
+                      {([{ v: "no", label: "No" }, { v: "yes", label: "Yes" }, { v: "na", label: "Prefer not to say" }] as const).map(o => (
+                        <button type="button" key={o.v} aria-pressed={a.pregnancy === o.v} onClick={() => update("pregnancy", o.v)} className={`px-4 py-2 rounded-full text-sm border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${a.pregnancy === o.v ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:border-primary/40"}`}>{o.label}</button>
                       ))}
                     </div>
-                  </Field>
-                  <Field label="Concerns, conditions, or notes"><textarea rows={3} className={input} value={a.concerns} onChange={e => update("concerns", e.target.value)} placeholder="Anything we should know — recent surgery, allergies, etc." /></Field>
-                  <Field label="Current medications (optional)"><input className={input} value={a.medications} onChange={e => update("medications", e.target.value)} placeholder="Optional" /></Field>
+                  </fieldset>
                 </div>
               )}
             </motion.div>

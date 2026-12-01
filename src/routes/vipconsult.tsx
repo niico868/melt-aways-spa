@@ -5,8 +5,8 @@ import { Section } from "@/components/Section";
 import { SITE, waLink } from "@/lib/site";
 import { postEnquiry } from "@/lib/booking-api";
 import {
-  VIP_GOALS, VIP_AREAS, VIP_HEALTH_QUESTIONS, VIP_START_PERIODS, VIP_FREQUENCIES, VIP_PROGRAMME_LENGTHS,
-  emptyVipForm, frequencyToYesNo, programmeToYesNo, validateVipStep,
+  VIP_GOALS, VIP_AREAS, VIP_HEALTH_QUESTIONS,
+  emptyVipForm, validateVipStep,
   type VipFormState, type YesNo,
 } from "@/lib/vip-consult";
 
@@ -29,7 +29,10 @@ export const Route = createFileRoute("/vipconsult")({
   component: VipConsultPage,
 });
 
-const STEP_LABELS = ["Contact", "Goals", "Readiness", "Health", "Review"];
+// Kept to what's needed before a first conversation. Readiness, programme
+// length, payment, weight, prior treatments and similar questions now happen
+// at the consultation (see the conversion audit report).
+const STEP_LABELS = ["Contact", "Goals", "Health", "Review"];
 const field =
   "w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/40";
 
@@ -61,30 +64,6 @@ function YesNoGroup({
               onChange={() => onChange(v)} className="sr-only"
             />
             {v}
-          </label>
-        ))}
-      </div>
-      <Err msg={error} />
-    </fieldset>
-  );
-}
-
-function ChoiceGroup<T extends string>({
-  name, label, options, value, onChange, error,
-}: { name: string; label: string; options: readonly T[]; value: T | ""; onChange: (v: T) => void; error?: string }) {
-  return (
-    <fieldset className="mt-4">
-      <legend className="text-sm font-medium text-ink mb-1.5">{label}</legend>
-      <div className="flex flex-wrap gap-2">
-        {options.map((o) => (
-          <label
-            key={o}
-            className={`cursor-pointer rounded-full border px-4 py-2 text-sm transition focus-within:ring-2 focus-within:ring-primary/40 ${
-              value === o ? "bg-primary text-primary-foreground border-primary" : "bg-background border-ink/15 hover:bg-blush"
-            }`}
-          >
-            <input type="radio" name={name} value={o} checked={value === o} onChange={() => onChange(o)} className="sr-only" />
-            {o}
           </label>
         ))}
       </div>
@@ -139,7 +118,7 @@ function VipConsultPage() {
       if (!raw) return;
       const d = JSON.parse(raw) as { f?: Partial<VipFormState>; step?: number };
       if (d.f) setF((p) => ({ ...p, ...d.f, health: {}, health_other: "" }));
-      if (typeof d.step === "number") setStep(Math.min(Math.max(1, d.step), 4));
+      if (typeof d.step === "number") setStep(Math.min(Math.max(1, d.step), 2)); // health is never restored
       setRestored(true);
     } catch { /* storage blocked or bad data: start fresh */ }
   }, []);
@@ -179,7 +158,7 @@ function VipConsultPage() {
     const e = validateVipStep(step, f);
     setErrors(e);
     if (Object.keys(e).length) return;
-    setStep((s) => Math.min(5, s + 1));
+    setStep((s) => Math.min(4, s + 1));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   function back() {
@@ -191,7 +170,7 @@ function VipConsultPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (status === "sending") return;
-    const all = [1, 2, 3, 4, 5].reduce<Record<string, string>>((acc, s) => ({ ...acc, ...validateVipStep(s, f) }), {});
+    const all = [1, 2, 3, 4].reduce<Record<string, string>>((acc, s) => ({ ...acc, ...validateVipStep(s, f) }), {});
     setErrors(all);
     if (Object.keys(all).length) {
       setErrMsg("Please complete the highlighted fields.");
@@ -370,12 +349,6 @@ function VipConsultPage() {
                       </select>
                       <Err msg={errors.preferred_contact} />
                     </div>
-                    <div>
-                      <Label htmlFor="location">Preferred Melt Elite Aesthetics location</Label>
-                      <select id="location" className={field} value={f.location} onChange={(e) => set("location", e.target.value)}>
-                        <option value="El Dorado">El Dorado</option>
-                      </select>
-                    </div>
                   </div>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
@@ -384,7 +357,7 @@ function VipConsultPage() {
                       <Err msg={errors.preferred_date} />
                     </div>
                     <div>
-                      <Label htmlFor="preferred_time">Preferred consultation time *</Label>
+                      <Label htmlFor="preferred_time">Preferred time (optional)</Label>
                       <input id="preferred_time" type="time" className={field} value={f.preferred_time} onChange={(e) => set("preferred_time", e.target.value)} />
                       <Err msg={errors.preferred_time} />
                     </div>
@@ -408,14 +381,6 @@ function VipConsultPage() {
                     <Err msg={errors.goals_other} />
                   </div>
                 )}
-                <div className="mt-5">
-                  <Label htmlFor="primary_goal">Which goal is your highest priority? *</Label>
-                  <select id="primary_goal" className={field} value={f.primary_goal} onChange={(e) => set("primary_goal", e.target.value)}>
-                    <option value="">Select…</option>
-                    {(f.goals.length ? f.goals : VIP_GOALS).map((g) => <option key={g} value={g}>{g}</option>)}
-                  </select>
-                  <Err msg={errors.primary_goal} />
-                </div>
                 <CheckGroup
                   legend="Which areas would you like us to assess? *"
                   options={VIP_AREAS} selected={f.target_areas}
@@ -428,78 +393,10 @@ function VipConsultPage() {
                     <Err msg={errors.target_areas_other} />
                   </div>
                 )}
-                <div className="mt-5">
-                  <Label htmlFor="worthwhile">What changes would make this programme feel worthwhile to you?</Label>
-                  <textarea id="worthwhile" rows={3} className={field} value={f.worthwhile} onChange={(e) => set("worthwhile", e.target.value)} />
-                </div>
-                <YesNoGroup
-                  name="prior_treatments"
-                  label="Have you tried any body, beauty or wellness treatments before? *"
-                  value={f.prior_treatments} onChange={(v) => set("prior_treatments", v)} error={errors.prior_treatments}
-                />
-                {f.prior_treatments === "yes" && (
-                  <div className="mt-3">
-                    <Label htmlFor="prior_detail">Which treatments and what was your experience?</Label>
-                    <textarea id="prior_detail" rows={3} className={field} value={f.prior_treatments_detail} onChange={(e) => set("prior_treatments_detail", e.target.value)} />
-                    <Err msg={errors.prior_treatments_detail} />
-                  </div>
-                )}
-                <div className="mt-5 grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="event_related">Is there a particular date or event connected to your goal?</Label>
-                    <input id="event_related" className={field} value={f.event_related} onChange={(e) => set("event_related", e.target.value)} />
-                  </div>
-                  <div>
-                    <Label htmlFor="event_date">Event date (optional)</Label>
-                    <input id="event_date" type="date" className={field} value={f.event_date} onChange={(e) => set("event_date", e.target.value)} />
-                  </div>
-                  <div>
-                    <Label htmlFor="current_weight">Current weight (optional)</Label>
-                    <input id="current_weight" className={field} value={f.current_weight} onChange={(e) => set("current_weight", e.target.value)} />
-                  </div>
-                  <div>
-                    <Label htmlFor="goal_weight">Desired weight or body-composition goal (optional)</Label>
-                    <input id="goal_weight" className={field} value={f.goal_weight} onChange={(e) => set("goal_weight", e.target.value)} />
-                  </div>
-                </div>
               </div>
             )}
 
             {step === 3 && (
-              <div>
-                <h2 className="font-serif text-2xl text-ink">Programme readiness and availability</h2>
-                <div className="mt-5">
-                  <Label htmlFor="start_period">When would you ideally like to begin? *</Label>
-                  <select id="start_period" className={field} value={f.start_period} onChange={(e) => set("start_period", e.target.value)}>
-                    <option value="">Select…</option>
-                    {VIP_START_PERIODS.map((p) => <option key={p} value={p}>{p}</option>)}
-                  </select>
-                  <Err msg={errors.start_period} />
-                </div>
-                <ChoiceGroup name="visit_frequency" label="How often could you come in for sessions? *" options={VIP_FREQUENCIES}
-                  value={f.visit_frequency} error={errors.visit_frequency}
-                  onChange={(v) => setF((p) => ({ ...p, visit_frequency: v, ...frequencyToYesNo(v) }))} />
-                <div className="mt-5">
-                  <Label htmlFor="best_days">Which days and times are normally best?</Label>
-                  <input id="best_days" className={field} value={f.best_days} onChange={(e) => set("best_days", e.target.value)} />
-                </div>
-                <ChoiceGroup name="programme_length" label="Which programme length suits you? *" options={VIP_PROGRAMME_LENGTHS}
-                  value={f.programme_length} error={errors.programme_length}
-                  onChange={(v) => setF((p) => ({ ...p, programme_length: v, ...programmeToYesNo(v) }))} />
-                <YesNoGroup name="monthly_payment_ok" label="Are you comfortable with a convenient monthly payment arrangement? *" value={f.monthly_payment_ok} onChange={(v) => set("monthly_payment_ok", v)} error={errors.monthly_payment_ok} />
-                <YesNoGroup name="wants_payment_info" label="Would you like information about available payment-plan options?" value={f.wants_payment_info} onChange={(v) => set("wants_payment_info", v)} />
-                <div className="mt-5">
-                  <Label htmlFor="support_level">What level of support would help you remain consistent?</Label>
-                  <textarea id="support_level" rows={2} className={field} value={f.support_level} onChange={(e) => set("support_level", e.target.value)} />
-                </div>
-                <div className="mt-4">
-                  <Label htmlFor="attendance_barriers">Is there anything that could make it difficult for you to attend appointments consistently?</Label>
-                  <textarea id="attendance_barriers" rows={2} className={field} value={f.attendance_barriers} onChange={(e) => set("attendance_barriers", e.target.value)} />
-                </div>
-              </div>
-            )}
-
-            {step === 4 && (
               <div>
                 <h2 className="font-serif text-2xl text-ink">Health and treatment screening</h2>
                 <p className="mt-3 text-sm text-taupe leading-relaxed">
@@ -532,7 +429,7 @@ function VipConsultPage() {
               </div>
             )}
 
-            {step === 5 && (
+            {step === 4 && (
               <div>
                 <h2 className="font-serif text-2xl text-ink">Review and consent</h2>
                 <dl className="mt-5 grid sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
@@ -541,11 +438,8 @@ function VipConsultPage() {
                   <Summary label="Email" value={f.email} />
                   <Summary label="Preferred contact" value={f.preferred_contact} />
                   <Summary label="Consultation" value={[f.preferred_date, f.preferred_time].filter(Boolean).join(" · ")} />
-                  <Summary label="Primary goal" value={f.primary_goal} />
+                  <Summary label="Goals" value={f.goals.join(", ")} />
                   <Summary label="Target areas" value={f.target_areas.join(", ")} />
-                  <Summary label="Preferred start" value={f.start_period} />
-                  <Summary label="Visits" value={f.visit_frequency} />
-                  <Summary label="Programme" value={f.programme_length} />
                 </dl>
                 <div className="mt-6 space-y-3">
                   {([
@@ -596,7 +490,7 @@ function VipConsultPage() {
               >
                 <ArrowLeft className="w-4 h-4" aria-hidden /> Back
               </button>
-              {step < 5 ? (
+              {step < 4 ? (
                 <button
                   type="button" onClick={next}
                   className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-7 py-3 font-medium hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"

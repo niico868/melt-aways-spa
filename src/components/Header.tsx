@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { NAV, NAV_LEFT, NAV_RIGHT } from "@/lib/site";
@@ -20,22 +20,40 @@ function NavLink({ to, label, flag, linkClass }: { to: string; label: string; fl
 export function Header() {
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  // "Headroom" behaviour: always shown at the top of the page, slides away
+  // while scrolling down, and comes back on the slightest scroll up.
   useEffect(() => {
     let lastY = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (y < 80) { setHidden(false); lastY = y; return; }
-      if (Math.abs(y - lastY) < 6) return;
-      setHidden(y > lastY);
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const y = Math.max(0, window.scrollY);
+      const delta = y - lastY;
       lastY = y;
+      const headerH = headerRef.current?.offsetHeight ?? 80;
+      if (y <= headerH) { setHidden(false); return; }
+      if (delta < 0) setHidden(false);        // any upward movement shows it
+      else if (delta > 4) setHidden(true);    // ignore tiny jitter going down
+    };
+    const onScroll = () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+  // Never hide while the mobile menu is open or a keyboard user is in the header.
+  const isHidden = hidden && !open;
   const linkClass = "nav-underline text-[13px] font-semibold tracking-[0.08em] uppercase text-foreground/85 hover:text-primary transition-colors";
   return (
-    <header className={`sticky top-0 z-40 glass-nav border-b border-border/40 header-fade transition-transform duration-300 ease-out ${hidden ? "-translate-y-full" : "translate-y-0"}`}>
-      <div className="mx-auto max-w-[1400px] px-5 lg:px-10 pt-1 pb-2 lg:pt-1 lg:pb-3 grid grid-cols-[1fr_auto_1fr] items-center gap-6">
+    <header
+      ref={headerRef}
+      onFocus={() => setHidden(false)}
+      className={`sticky top-0 z-40 glass-nav border-b border-border/40 transition-transform duration-300 ease-out motion-reduce:transition-none ${isHidden ? "-translate-y-full" : "translate-y-0"}`}
+    >
+      {/* The entrance animation lives on the inner row: on the <header> its
+          transform (fill-mode "both") overrode the hide/show transform. */}
+      <div className="header-fade mx-auto max-w-[1400px] px-5 lg:px-10 pt-1 pb-2 lg:pt-1 lg:pb-3 grid grid-cols-[1fr_auto_1fr] items-center gap-6">
         {/* LEFT NAV */}
         <nav className="hidden lg:flex items-center justify-around gap-8">
           {NAV_LEFT.map((n: any) => (
@@ -51,18 +69,14 @@ export function Header() {
         {/* RIGHT NAV + ACTIONS */}
         <div className="hidden lg:flex items-center justify-end gap-7">
           <nav className="flex items-center gap-7">
-            {NAV_RIGHT.filter((n) => n.to !== "/booking").map((n: any) => (
+            {NAV_RIGHT.map((n: any) => (
               <NavLink key={n.to} to={n.to} label={n.label} flag={n.flag} linkClass={linkClass} />
             ))}
           </nav>
-          {/* Primary action: always visible, always the same words as the hero. */}
-          <Link to="/booking" className="inline-flex items-center rounded-full bg-fresh text-fresh-foreground px-5 py-2.5 text-[13px] font-semibold tracking-[0.04em] btn-lux soft-shadow whitespace-nowrap">
-            Book Consultation
-          </Link>
         </div>
 
         {/* MOBILE TOGGLE */}
-        <button className="lg:hidden p-2 justify-self-end col-start-3" onClick={() => setOpen(!open)} aria-label="Menu">
+        <button className="lg:hidden p-2 justify-self-end col-start-3" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}>
           {open ? <X /> : <Menu />}
         </button>
       </div>
@@ -73,10 +87,6 @@ export function Header() {
               <Link key={n.to} to={n.to} onClick={() => setOpen(false)}
                 className="py-2 text-base text-foreground/80">{n.label}</Link>
             ))}
-            <Link to="/booking" onClick={() => setOpen(false)}
-              className="mt-3 inline-flex justify-center rounded-full bg-primary text-primary-foreground px-5 py-3 font-medium">
-              Book Consultation
-            </Link>
           </div>
         </div>
       )}

@@ -15,8 +15,11 @@ describe("VIP single-choice questions keep the old yes/no answers", () => {
     expect(programmeToYesNo("Either is fine")).toEqual({ open_three_months: "yes", open_six_months: "yes" });
   });
 
-  it("step 3 asks for the two choices instead of five yes/no questions", () => {
-    const e = validateVipStep(3, emptyVipForm());
-    expect(Object.keys(e).sort()).toEqual(["monthly_payment_ok", "programme_length", "start_period", "visit_frequency"]);
+  it("asks only contact, goals, health and consents before the consultation", () => {
+    const f = emptyVipForm();
+    expect(Object.keys(validateVipStep(1, f)).sort()).toEqual(["email", "full_name", "phone", "preferred_contact", "preferred_date"]);
+    expect(Object.keys(validateVipStep(2, f)).sort()).toEqual(["goals", "target_areas"]);
+    expect(Object.keys(validateVipStep(3, f)).every((k) => k.startsWith("health_"))).toBe(true);
+    expect(Object.keys(validateVipStep(4, f))).toHaveLength(5);
   });
 });

@@ -150,7 +150,8 @@ function RootComponent() {
       <MotionConfig reducedMotion="user">
       <Suspense fallback={null}>
         <div data-public-chrome="site-progress"><ScrollProgress /></div>
-        <div data-public-chrome="site-header"><Header /></div>
+        {/* "contents" so the sticky header sticks to the page, not to this wrapper. */}
+        <div data-public-chrome="site-header" className="contents"><Header /></div>
       </Suspense>
       <main data-public-chrome="site-main">
         <Outlet />

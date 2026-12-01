@@ -172,7 +172,11 @@ export const emptyVipForm = (): VipFormState => ({
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 export const phoneDigits = (v: string) => v.replace(/\D/g, "");
 
-/** Returns a map of field -> error message for the given step (1-indexed). */
+/**
+ * Returns a map of field -> error message for the given step (1-indexed):
+ * 1 contact, 2 goals, 3 health screening, 4 consents. Readiness, payment,
+ * weight and history questions moved to the consultation.
+ */
 export function validateVipStep(step: number, f: VipFormState): Record<string, string> {
   const e: Record<string, string> = {};
   if (step === 1) {
@@ -182,32 +186,21 @@ export function validateVipStep(step: number, f: VipFormState): Record<string, s
     if (!EMAIL_RE.test(f.email.trim())) e.email = "Please enter a valid email address.";
     if (!f.preferred_contact) e.preferred_contact = "Please choose a preferred contact method.";
     if (!f.preferred_date) e.preferred_date = "Please choose a preferred consultation date.";
-    if (!f.preferred_time) e.preferred_time = "Please choose a preferred consultation time.";
   }
   if (step === 2) {
     if (f.goals.length === 0) e.goals = "Please select at least one goal.";
     if (f.goals.includes("Other") && !f.goals_other.trim()) e.goals_other = "Please tell us more.";
-    if (!f.primary_goal) e.primary_goal = "Please choose your highest priority goal.";
     if (f.target_areas.length === 0) e.target_areas = "Please select at least one area.";
     if (f.target_areas.includes("Other") && !f.target_areas_other.trim()) e.target_areas_other = "Please tell us more.";
-    if (f.prior_treatments === "") e.prior_treatments = "Please answer this question.";
-    if (f.prior_treatments === "yes" && !f.prior_treatments_detail.trim())
-      e.prior_treatments_detail = "Please tell us which treatments and your experience.";
   }
   if (step === 3) {
-    if (!f.start_period) e.start_period = "Please choose when you would like to begin.";
-    if (!f.visit_frequency) e.visit_frequency = "Please choose how often you could come in.";
-    if (!f.programme_length) e.programme_length = "Please choose a programme length.";
-    if (f.monthly_payment_ok === "") e.monthly_payment_ok = "Please answer this question.";
-  }
-  if (step === 4) {
     for (const q of VIP_HEALTH_QUESTIONS) {
       const a = f.health[q.key];
       if (!a || a.answer === "") e[`health_${q.key}`] = "Please answer this question.";
       else if (a.answer === "yes" && !a.details.trim()) e[`health_${q.key}_details`] = "Please add a short detail.";
     }
   }
-  if (step === 5) {
+  if (step === 4) {
     if (!f.confirm_accurate) e.confirm_accurate = "Required.";
     if (!f.confirm_not_guaranteed) e.confirm_not_guaranteed = "Required.";
     if (!f.confirm_consultation_required) e.confirm_consultation_required = "Required.";

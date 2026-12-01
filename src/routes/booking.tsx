@@ -193,8 +193,12 @@ function Booking() {
     <Section className="max-w-3xl">
       <div className="text-center mb-12 bg-cream rounded-3xl px-6 py-10 border border-border/60">
         <Eyebrow>Book Online</Eyebrow>
-        <h1 className="text-4xl lg:text-5xl font-light text-ink">Book your appointment.</h1>
-        <p className="mt-4 text-ink/70 max-w-xl mx-auto">{describeHours(hours)}</p>
+        <h1 className="text-4xl lg:text-5xl font-light text-ink">Book your consultation.</h1>
+        <p className="mt-4 text-ink/80 max-w-xl mx-auto">
+          Not sure which treatment is right? Pick the one you're most interested in. Every first visit starts
+          with a consultation, and we'll shape the plan with you there. It takes about a minute to book.
+        </p>
+        <p className="mt-3 text-sm text-ink/60 max-w-xl mx-auto">{describeHours(hours)}</p>
       </div>
 
       <form onSubmit={onSubmit} className="bg-background rounded-3xl border border-border/60 card-shadow p-7 lg:p-10 space-y-8">
@@ -263,7 +267,7 @@ function Booking() {
           <div><label htmlFor="bk-name" className="text-sm font-medium text-ink">Full name <span className="text-primary">*</span></label><input id="bk-name" name="name" required autoComplete="name" className={inputCls} /></div>
           <div><label htmlFor="bk-phone" className="text-sm font-medium text-ink">Phone / WhatsApp <span className="text-primary">*</span></label><input id="bk-phone" name="phone" type="tel" required autoComplete="tel" inputMode="tel" className={inputCls} /></div>
           <div className="sm:col-span-2"><label htmlFor="bk-email" className="text-sm font-medium text-ink">Email <span className="text-primary">*</span> <span className="text-taupe font-normal">(we'll email your confirmation here)</span></label><input id="bk-email" name="email" type="email" required autoComplete="email" inputMode="email" className={inputCls} /></div>
-          <div className="sm:col-span-2"><label htmlFor="bk-notes" className="text-sm font-medium text-ink">Notes</label><textarea id="bk-notes" name="notes" rows={3} className={inputCls} /></div>
+          <div className="sm:col-span-2"><label htmlFor="bk-notes" className="text-sm font-medium text-ink">Anything we should know? <span className="text-taupe font-normal">(optional)</span></label><textarea id="bk-notes" name="notes" rows={3} className={inputCls} /></div>
         </div>
         <input type="text" name="mk_hp" tabIndex={-1} autoComplete="off" aria-hidden="true"
           defaultValue="" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, opacity: 0 }} />
