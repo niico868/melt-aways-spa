@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, Home, Loader2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CalendarPlus, Check, Home, Loader2, MapPin, MessageCircle } from "lucide-react";
 import { Section, Eyebrow } from "@/components/Section";
 import { Calendar } from "@/components/ui/calendar";
-import { SITE } from "@/lib/site";
+import { SITE, waLink } from "@/lib/site";
 import {
-  availableSlots, describeHours, formatTime, isDateDisabled, toIso, type Busy,
+  availableSlots, describeHours, formatTime, googleCalendarUrl, isDateDisabled, nextOpenDate, toIso, type Busy,
 } from "@/lib/booking-slots";
 
 import { BOOKING_API_URL, EMAIL_ERROR, isValidEmail, normalizeServiceName } from "@/lib/booking-api";
@@ -45,14 +45,23 @@ function Booking() {
   const [time, setTime] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState<{ service: string; date: string; time: string } | null>(null);
+  const [done, setDone] = useState<{ service: string; date: string; time: string; durationMin: number } | null>(null);
+  // Open the calendar on the month of the next open day (at month end the
+  // current month can be entirely greyed out).
+  const [month, setMonth] = useState<Date>(() => new Date(`${nextOpenDate([2, 3, 4, 5, 6])}T12:00:00`));
+  const dateStepRef = useRef<HTMLDivElement>(null);
+  const timeStepRef = useRef<HTMLDivElement>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     fetch(BOOKING_API_URL).then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d) => {
         const list: Service[] = d.services ?? [];
         setServices(list);
-        if (d.hours) setHours((h) => ({ ...h, ...d.hours }));
+        if (d.hours) {
+          setHours((h) => ({ ...h, ...d.hours }));
+          if (Array.isArray(d.hours.days)) setMonth(new Date(`${nextOpenDate(d.hours.days)}T12:00:00`));
+        }
         if (preselect) {
           const target = normalizeServiceName(preselect);
           const match = list.find((s) => normalizeServiceName(s.name) === target);
@@ -75,6 +84,16 @@ function Booking() {
   }, []);
 
   useEffect(() => { if (date) { setTime(""); loadDay(date); } }, [date, loadDay]);
+
+  // Bring an error into view (it sits under the form, often off-screen on phones).
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [error]);
+
+  // Gently move to the next step once a choice is made, so phone users aren't
+  // left scrolling past the whole service list to find the calendar.
+  const nudge = (el: HTMLElement | null) =>
+    requestAnimationFrame(() => el?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
 
   const grouped = useMemo(() => {
     const g: Record<string, Service[]> = {};
@@ -113,7 +132,7 @@ function Booking() {
         }),
       });
       if (r.status === 201) {
-        setDone({ service: service.name, date, time });
+        setDone({ service: service.name, date, time, durationMin: service.duration_min });
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else if (r.status === 409) {
         setError("Sorry, that time was just taken. Please pick another time.");
@@ -141,6 +160,26 @@ function Booking() {
           <p><span className="text-taupe">Date:</span> <span className="text-ink font-medium">{prettyDate(done.date)}</span></p>
           <p><span className="text-taupe">Time:</span> <span className="text-ink font-medium">{formatTime(done.time)}</span></p>
         </div>
+        <p className="mt-6 text-taupe">We've emailed your confirmation. Here's everything you need for the day.</p>
+        <div className="mt-6 grid sm:grid-cols-2 gap-3 text-left">
+          <a href={googleCalendarUrl({ title: `${done.service} at ${SITE.name}`, date: done.date, time: done.time, durationMin: done.durationMin, location: SITE.locations[0].address, details: `Questions? Call or WhatsApp ${SITE.phone}.` })}
+            target="_blank" rel="noopener noreferrer"
+            className="flex items-center gap-3 rounded-2xl border border-border/60 bg-background p-4 hover:bg-blush transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <CalendarPlus className="w-5 h-5 text-primary shrink-0" />
+            <span><span className="block font-medium text-ink">Add to calendar</span><span className="block text-sm text-taupe">Google Calendar</span></span>
+          </a>
+          <a href={SITE.locations[0].mapsUrl} target="_blank" rel="noopener noreferrer"
+            className="flex items-center gap-3 rounded-2xl border border-border/60 bg-background p-4 hover:bg-blush transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <MapPin className="w-5 h-5 text-primary shrink-0" />
+            <span><span className="block font-medium text-ink">Get directions</span><span className="block text-sm text-taupe">#240 Eastern Main Road, El Dorado</span></span>
+          </a>
+          <a href={waLink(`Hi ${SITE.name}, I just booked ${done.service} on ${prettyDate(done.date)} at ${formatTime(done.time)} and have a question.`)}
+            target="_blank" rel="noopener noreferrer"
+            className="sm:col-span-2 flex items-center gap-3 rounded-2xl border border-border/60 bg-background p-4 hover:bg-blush transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <MessageCircle className="w-5 h-5 text-primary shrink-0" />
+            <span><span className="block font-medium text-ink">Questions before your visit?</span><span className="block text-sm text-taupe">WhatsApp us at {SITE.phone}</span></span>
+          </a>
+        </div>
         <Link to="/" className="mt-8 inline-flex items-center gap-2 rounded-full border border-ink/20 px-6 py-3.5 font-medium hover:bg-blush transition">
           <Home className="w-4 h-4" /> Back to Home
         </Link>
@@ -148,7 +187,7 @@ function Booking() {
     );
   }
 
-  const inputCls = "mt-2 w-full rounded-2xl border border-input bg-cream/40 px-4 py-3 outline-none focus:border-primary transition";
+  const inputCls = "mt-2 w-full rounded-2xl border border-input bg-cream/40 px-4 py-3 outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/40 transition";
 
   return (
     <Section className="max-w-3xl">
@@ -172,8 +211,9 @@ function Booking() {
                   <p className="text-xs uppercase tracking-[0.2em] text-primary mb-2">{cat}</p>
                   <div className="grid sm:grid-cols-2 gap-2">
                     {list.map((s) => (
-                      <button type="button" key={s.id} onClick={() => { setServiceId(s.id); setTime(""); }}
-                        className={`text-left rounded-2xl border px-4 py-3 transition ${serviceId === s.id ? "bg-blush border-primary" : "bg-cream/40 border-input hover:border-primary/50"}`}>
+                      <button type="button" key={s.id} aria-pressed={serviceId === s.id}
+                        onClick={() => { setServiceId(s.id); setTime(""); nudge(date ? timeStepRef.current : dateStepRef.current); }}
+                        className={`text-left rounded-2xl border px-4 py-3 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${serviceId === s.id ? "bg-blush border-primary" : "bg-cream/40 border-input hover:border-primary/50"}`}>
                         <span className="block text-ink font-medium">{s.name}</span>
                         <span className="block text-sm text-taupe">{Number(s.price) > 0 ? `TT$${Number(s.price).toLocaleString()}` : "Price on consultation"} · {s.duration_min} min</span>
                       </button>
@@ -186,17 +226,19 @@ function Booking() {
         </div>
 
         <div className="grid md:grid-cols-2 gap-6">
-          <div>
+          <div ref={dateStepRef} className="scroll-mt-24">
             <label className="text-sm font-medium text-ink">2. Pick a date <span className="text-primary">*</span></label>
             <Calendar
               mode="single"
               selected={date ? new Date(`${date}T12:00:00`) : undefined}
-              onSelect={(d) => d && setDate(ymd(d))}
+              month={month}
+              onMonthChange={setMonth}
+              onSelect={(d) => { if (d) { setDate(ymd(d)); nudge(timeStepRef.current); } }}
               disabled={(d: Date) => isDateDisabled(ymd(d), hours.days)}
               className="mt-2 rounded-2xl border border-input bg-cream/40 pointer-events-auto"
             />
           </div>
-          <div>
+          <div ref={timeStepRef} className="scroll-mt-24">
             <label className="text-sm font-medium text-ink">3. Pick a time <span className="text-primary">*</span></label>
             <div className="mt-2">
               {!service ? <p className="text-sm text-taupe">Choose a service first.</p>
@@ -206,8 +248,8 @@ function Booking() {
                 : (
                   <div className="grid grid-cols-3 gap-2">
                     {slots.map((t) => (
-                      <button type="button" key={t} onClick={() => setTime(t)}
-                        className={`rounded-xl border px-2 py-2 text-sm transition ${time === t ? "bg-primary text-primary-foreground border-primary" : "bg-cream/40 border-input hover:border-primary/50"}`}>
+                      <button type="button" key={t} aria-pressed={time === t} onClick={() => setTime(t)}
+                        className={`rounded-xl border px-2 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${time === t ? "bg-primary text-primary-foreground border-primary" : "bg-cream/40 border-input hover:border-primary/50"}`}>
                         {formatTime(t)}
                       </button>
                     ))}
@@ -226,7 +268,7 @@ function Booking() {
         <input type="text" name="mk_hp" tabIndex={-1} autoComplete="off" aria-hidden="true"
           defaultValue="" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, opacity: 0 }} />
 
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {error && <p ref={errorRef} role="alert" className="text-sm text-destructive scroll-mt-24">{error}</p>}
 
         <button type="submit" disabled={submitting}
           className="rounded-full bg-primary text-primary-foreground px-7 py-4 font-medium soft-shadow hover:opacity-90 transition disabled:opacity-60 inline-flex items-center gap-2">

@@ -71,3 +71,30 @@ export function describeHours(hours: { days: number[]; open: string; close: stri
     : `${days.slice(0, -1).map((d) => DAY_NAMES[d]).join(", ")} and ${DAY_NAMES[days[days.length - 1]]}`;
   return `Open ${dayText}, ${time}.`;
 }
+
+/** First open date (YYYY-MM-DD) from today, so the calendar can open on that month. */
+export function nextOpenDate(openDays: number[], now = Date.now()): string {
+  const start = Date.parse(`${salonToday(now)}T12:00:00Z`);
+  for (let i = 0; i < 60; i++) {
+    const d = new Date(start + i * 86400000).toISOString().slice(0, 10);
+    if (!isDateDisabled(d, openDays, now)) return d;
+  }
+  return salonToday(now);
+}
+
+/** "Add to Google Calendar" link for a booked appointment. */
+export function googleCalendarUrl(opts: {
+  title: string; date: string; time: string; durationMin: number; location: string; details?: string;
+}): string {
+  const start = Date.parse(toIso(opts.date, opts.time));
+  const end = start + opts.durationMin * 60000;
+  const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const q = new URLSearchParams({
+    action: "TEMPLATE",
+    text: opts.title,
+    dates: `${stamp(start)}/${stamp(end)}`,
+    location: opts.location,
+    details: opts.details ?? "",
+  });
+  return `https://calendar.google.com/calendar/render?${q.toString()}`;
+}
