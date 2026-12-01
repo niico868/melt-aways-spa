@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, ArrowLeft, Check, Sparkles, MessageCircle } from "lucide-react";
 import { Section, Eyebrow } from "@/components/Section";
@@ -30,11 +30,41 @@ const EMPTY: FinderAnswers = {
   concerns: "", pregnancy: "", medications: "", preferredDate: "",
 };
 
-const STEPS = ["About you", "Your goals", "Target areas", "Your timeline", "Health & safety", "Preferred date"] as const;
+// Easy tap questions first, then the suggested plan, and only then contact
+// details. People who have already seen their match are far more likely to
+// finish than people asked for their phone number on screen one.
+const STEPS = ["Your goals", "Target areas", "Your timeline", "Your match", "Health & safety"] as const;
+const DRAFT_KEY = "mea_finder_draft_v1";
 
 function TreatmentFinderPage() {
   const [step, setStep] = useState(0);
   const [a, setA] = useState<FinderAnswers>(EMPTY);
+  const [restored, setRestored] = useState(false);
+
+  // Remember answers on this device so leaving halfway doesn't lose them.
+  // Health answers are deliberately not stored.
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw) as { a?: Partial<FinderAnswers>; step?: number };
+      if (d.a) setA((s) => ({ ...s, ...d.a, concerns: "", medications: "", pregnancy: "" }));
+      if (typeof d.step === "number") setStep(Math.min(Math.max(0, d.step), 3)); // health step is never restored
+      setRestored(true);
+    } catch { /* storage blocked or bad data: start fresh */ }
+  }, []);
+  useEffect(() => {
+    try {
+      const { concerns: _c, medications: _m, pregnancy: _p, ...safe } = a;
+      if (safe.goals.length || safe.fullName || safe.email || safe.phone) {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ a: safe, step }));
+      }
+    } catch { /* ignore */ }
+  }, [a, step]);
+  function startOver() {
+    try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
+    setA(EMPTY); setStep(0); setRestored(false);
+  }
   const [done, setDone] = useState<null | { suggested: string; qualifies: boolean }>(null);
   const [submitting, setSubmitting] = useState(false);
   const [sendFailed, setSendFailed] = useState(false);
@@ -72,21 +102,23 @@ function TreatmentFinderPage() {
         a.medications && `Medications: ${a.medications}`,
         a.pregnancy && `Pregnancy: ${a.pregnancy}`,
         a.preferredDate && `Preferred date: ${a.preferredDate}`,
-      ].filter(Boolean).join(". "),
+      ].filter(Boolean).join("\n"), // one "Label: value" per line for the owner email and dashboard
     });
     setSubmitting(false);
-    if (ok) setDone({ suggested, qualifies });
+    if (ok) {
+      try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
+      setDone({ suggested, qualifies });
+    }
     else setSendFailed(true);
   }
 
   const canNext = (() => {
     switch (step) {
-      case 0: return a.fullName.trim().length > 1 && a.phone.length >= 7 && isValidEmail(a.email);
-      case 1: return a.goals.length > 0;
-      case 2: return a.targetAreas.length > 0;
-      case 3: return a.timeline !== "";
+      case 0: return a.goals.length > 0;
+      case 1: return a.targetAreas.length > 0;
+      case 2: return a.timeline !== "";
+      case 3: return a.fullName.trim().length > 1 && a.phone.length >= 7 && isValidEmail(a.email);
       case 4: return a.pregnancy !== "";
-      case 5: return true;
       default: return false;
     }
   })();
@@ -138,7 +170,13 @@ function TreatmentFinderPage() {
         <h1 className="font-serif text-3xl lg:text-5xl text-ink leading-tight">
           Let's point you in the right direction.
         </h1>
-        <p className="mt-3 text-taupe">A short intake — about 90 seconds. Step {step + 1} of {total}: {STEPS[step]}.</p>
+        <p className="mt-3 text-taupe">About 60 seconds. Step {step + 1} of {total}: {STEPS[step]}.</p>
+        {restored && (
+          <p className="mt-2 text-sm text-taupe">
+            We kept your earlier answers on this device.{" "}
+            <button type="button" onClick={startOver} className="text-primary underline underline-offset-4">Start over</button>
+          </p>
+        )}
 
         {/* progress bar */}
         <div className="mt-6 h-1 w-full bg-blush rounded-full overflow-hidden">
@@ -154,22 +192,9 @@ function TreatmentFinderPage() {
               exit={{ opacity: 0, x: -60, filter: "blur(8px)" }}
               transition={{ duration: 0.55, ease: easeLux }}
             >
-              {step === 0 && (
-                <div className="grid gap-4">
-                  <Field label="Full name"><input className={input} value={a.fullName} onChange={e => update("fullName", e.target.value)} placeholder="Your name" /></Field>
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <Field label="Email *">
-                      <input className={input} type="email" required autoComplete="email" inputMode="email" value={a.email} onChange={e => update("email", e.target.value)} placeholder="you@example.com" aria-invalid={a.email.trim() !== "" && !isValidEmail(a.email)} />
-                      {a.email.trim() !== "" && !isValidEmail(a.email) && <span role="alert" className="mt-1 block text-xs text-destructive">{EMAIL_ERROR}</span>}
-                    </Field>
-                    <Field label="Phone (WhatsApp)"><input className={input} value={a.phone} onChange={e => update("phone", e.target.value)} placeholder="+1 868 ..." /></Field>
-                  </div>
-                  <Field label="Age range (optional)"><input className={input} value={a.age} onChange={e => update("age", e.target.value)} placeholder="e.g. 32" /></Field>
-                </div>
-              )}
-              {step === 1 && <ChipGrid options={FINDER_GOALS} value={a.goals} onToggle={(v) => toggle("goals", v)} />}
-              {step === 2 && <ChipGrid options={FINDER_AREAS} value={a.targetAreas} onToggle={(v) => toggle("targetAreas", v)} />}
-              {step === 3 && (
+              {step === 0 && <ChipGrid options={FINDER_GOALS} value={a.goals} onToggle={(v) => toggle("goals", v)} />}
+              {step === 1 && <ChipGrid options={FINDER_AREAS} value={a.targetAreas} onToggle={(v) => toggle("targetAreas", v)} />}
+              {step === 2 && (
                 <div className="grid sm:grid-cols-2 gap-3">
                   {[
                     { v: "under-1-month", label: "Under 1 month" },
@@ -181,6 +206,30 @@ function TreatmentFinderPage() {
                       <div className="font-medium text-ink">{o.label}</div>
                     </button>
                   ))}
+                </div>
+              )}
+              {step === 3 && (
+                <div className="grid gap-4">
+                  <div className="rounded-2xl border border-primary/30 bg-blush/40 p-5">
+                    <p className="text-xs uppercase tracking-[0.2em] text-primary">Your suggested plan</p>
+                    <p className="mt-1 font-serif text-2xl text-ink">{suggestPackage(a)}</p>
+                    {PACKAGES.find((p) => p.name === suggestPackage(a))?.desc && (
+                      <p className="mt-2 text-sm text-taupe leading-relaxed">{PACKAGES.find((p) => p.name === suggestPackage(a))?.desc}</p>
+                    )}
+                    <p className="mt-3 text-sm text-ink">Where should we send your plan? Krystal's team will follow up to confirm it's right for you.</p>
+                  </div>
+                  <Field label="Full name *"><input className={input} autoComplete="name" value={a.fullName} onChange={e => update("fullName", e.target.value)} placeholder="Your name" /></Field>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <Field label="Email *">
+                      <input className={input} type="email" required autoComplete="email" inputMode="email" value={a.email} onChange={e => update("email", e.target.value)} placeholder="you@example.com" aria-invalid={a.email.trim() !== "" && !isValidEmail(a.email)} />
+                      {a.email.trim() !== "" && !isValidEmail(a.email) && <span role="alert" className="mt-1 block text-xs text-destructive">{EMAIL_ERROR}</span>}
+                    </Field>
+                    <Field label="Phone (WhatsApp) *"><input className={input} type="tel" autoComplete="tel" inputMode="tel" value={a.phone} onChange={e => update("phone", e.target.value)} placeholder="+1 868 ..." /></Field>
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <Field label="Age (optional)"><input className={input} inputMode="numeric" value={a.age} onChange={e => update("age", e.target.value)} placeholder="e.g. 32" /></Field>
+                    <Field label="Preferred consultation date (optional)"><input type="date" className={input} value={a.preferredDate} onChange={e => update("preferredDate", e.target.value)} /></Field>
+                  </div>
                 </div>
               )}
               {step === 4 && (
@@ -195,11 +244,6 @@ function TreatmentFinderPage() {
                   <Field label="Concerns, conditions, or notes"><textarea rows={3} className={input} value={a.concerns} onChange={e => update("concerns", e.target.value)} placeholder="Anything we should know — recent surgery, allergies, etc." /></Field>
                   <Field label="Current medications (optional)"><input className={input} value={a.medications} onChange={e => update("medications", e.target.value)} placeholder="Optional" /></Field>
                 </div>
-              )}
-              {step === 5 && (
-                <Field label="Preferred consultation date (optional)">
-                  <input type="date" className={input} value={a.preferredDate} onChange={e => update("preferredDate", e.target.value)} />
-                </Field>
               )}
             </motion.div>
           </AnimatePresence>
@@ -223,11 +267,11 @@ function TreatmentFinderPage() {
             </button>
           ) : (
             <button
-              onClick={submit}
-              disabled={submitting}
+              onClick={() => canNext && submit()}
+              disabled={submitting || !canNext}
               className="inline-flex items-center gap-2 rounded-full bg-fresh text-fresh-foreground px-7 py-3 text-sm font-medium btn-lux soft-shadow disabled:opacity-60"
             >
-              {submitting ? "Sending…" : <>See My Match <Sparkles className="w-4 h-4" /></>}
+              {submitting ? "Sending…" : <>Send My Plan <Sparkles className="w-4 h-4" /></>}
             </button>
           )}
         </div>

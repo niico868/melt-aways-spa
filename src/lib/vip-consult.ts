@@ -42,6 +42,34 @@ export const VIP_HEALTH_QUESTIONS = [
 
 export type YesNo = "yes" | "no" | "";
 
+/**
+ * One question replaces three yes/no attendance questions (and one replaces the
+ * two programme-length ones). The old yes/no fields are still filled in from the
+ * answer, so what reaches the salon is unchanged.
+ */
+export const VIP_FREQUENCIES = ["Twice a week", "Once a week", "Every two weeks", "Not sure yet"] as const;
+export const VIP_PROGRAMME_LENGTHS = ["Three months", "Six months", "Either is fine", "Not sure yet"] as const;
+export type VipFrequency = (typeof VIP_FREQUENCIES)[number] | "";
+export type VipProgrammeLength = (typeof VIP_PROGRAMME_LENGTHS)[number] | "";
+
+export function frequencyToYesNo(v: VipFrequency): Pick<VipFormState, "twice_weekly_ok" | "weekly_ok" | "biweekly_ok"> {
+  switch (v) {
+    case "Twice a week": return { twice_weekly_ok: "yes", weekly_ok: "yes", biweekly_ok: "yes" };
+    case "Once a week": return { twice_weekly_ok: "no", weekly_ok: "yes", biweekly_ok: "yes" };
+    case "Every two weeks": return { twice_weekly_ok: "no", weekly_ok: "no", biweekly_ok: "yes" };
+    default: return { twice_weekly_ok: "", weekly_ok: "", biweekly_ok: "" };
+  }
+}
+
+export function programmeToYesNo(v: VipProgrammeLength): Pick<VipFormState, "open_three_months" | "open_six_months"> {
+  switch (v) {
+    case "Three months": return { open_three_months: "yes", open_six_months: "no" };
+    case "Six months": return { open_three_months: "no", open_six_months: "yes" };
+    case "Either is fine": return { open_three_months: "yes", open_six_months: "yes" };
+    default: return { open_three_months: "", open_six_months: "" };
+  }
+}
+
 export type VipHealthAnswer = { answer: YesNo; details: string };
 
 export type VipFormState = {
@@ -68,6 +96,8 @@ export type VipFormState = {
   goal_weight: string;
   // Step 3
   start_period: string;
+  visit_frequency: VipFrequency;
+  programme_length: VipProgrammeLength;
   twice_weekly_ok: YesNo;
   weekly_ok: YesNo;
   biweekly_ok: YesNo;
@@ -118,6 +148,8 @@ export const emptyVipForm = (): VipFormState => ({
   current_weight: "",
   goal_weight: "",
   start_period: "",
+  visit_frequency: "",
+  programme_length: "",
   twice_weekly_ok: "",
   weekly_ok: "",
   biweekly_ok: "",
@@ -164,11 +196,8 @@ export function validateVipStep(step: number, f: VipFormState): Record<string, s
   }
   if (step === 3) {
     if (!f.start_period) e.start_period = "Please choose when you would like to begin.";
-    if (f.twice_weekly_ok === "") e.twice_weekly_ok = "Please answer this question.";
-    if (f.weekly_ok === "") e.weekly_ok = "Please answer this question.";
-    if (f.biweekly_ok === "") e.biweekly_ok = "Please answer this question.";
-    if (f.open_three_months === "") e.open_three_months = "Please answer this question.";
-    if (f.open_six_months === "") e.open_six_months = "Please answer this question.";
+    if (!f.visit_frequency) e.visit_frequency = "Please choose how often you could come in.";
+    if (!f.programme_length) e.programme_length = "Please choose a programme length.";
     if (f.monthly_payment_ok === "") e.monthly_payment_ok = "Please answer this question.";
   }
   if (step === 4) {

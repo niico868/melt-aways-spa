@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Crown, Phone, Check, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 import { Section } from "@/components/Section";
 import { SITE, waLink } from "@/lib/site";
 import { postEnquiry } from "@/lib/booking-api";
 import {
-  VIP_GOALS, VIP_AREAS, VIP_HEALTH_QUESTIONS, VIP_START_PERIODS,
-  emptyVipForm, validateVipStep, type VipFormState, type YesNo,
+  VIP_GOALS, VIP_AREAS, VIP_HEALTH_QUESTIONS, VIP_START_PERIODS, VIP_FREQUENCIES, VIP_PROGRAMME_LENGTHS,
+  emptyVipForm, frequencyToYesNo, programmeToYesNo, validateVipStep,
+  type VipFormState, type YesNo,
 } from "@/lib/vip-consult";
 
 const TITLE = "Book a VIP Consultation | Melt Elite Aesthetics";
@@ -68,6 +69,32 @@ function YesNoGroup({
   );
 }
 
+function ChoiceGroup<T extends string>({
+  name, label, options, value, onChange, error,
+}: { name: string; label: string; options: readonly T[]; value: T | ""; onChange: (v: T) => void; error?: string }) {
+  return (
+    <fieldset className="mt-4">
+      <legend className="text-sm font-medium text-ink mb-1.5">{label}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => (
+          <label
+            key={o}
+            className={`cursor-pointer rounded-full border px-4 py-2 text-sm transition focus-within:ring-2 focus-within:ring-primary/40 ${
+              value === o ? "bg-primary text-primary-foreground border-primary" : "bg-background border-ink/15 hover:bg-blush"
+            }`}
+          >
+            <input type="radio" name={name} value={o} checked={value === o} onChange={() => onChange(o)} className="sr-only" />
+            {o}
+          </label>
+        ))}
+      </div>
+      <Err msg={error} />
+    </fieldset>
+  );
+}
+
+const DRAFT_KEY = "mea_vip_draft_v1";
+
 function CheckGroup({
   legend, options, selected, onToggle, error,
 }: { legend: string; options: readonly string[]; selected: string[]; onToggle: (v: string) => void; error?: string }) {
@@ -102,6 +129,36 @@ function VipConsultPage() {
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [errMsg, setErrMsg] = useState("");
   const [honeypot, setHoneypot] = useState("");
+  const [restored, setRestored] = useState(false);
+
+  // Remember answers on this device so a visitor who leaves halfway can pick up
+  // where they stopped. Health answers and consents are deliberately not stored.
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw) as { f?: Partial<VipFormState>; step?: number };
+      if (d.f) setF((p) => ({ ...p, ...d.f, health: {}, health_other: "" }));
+      if (typeof d.step === "number") setStep(Math.min(Math.max(1, d.step), 4));
+      setRestored(true);
+    } catch { /* storage blocked or bad data: start fresh */ }
+  }, []);
+  useEffect(() => {
+    if (status === "done") return;
+    try {
+      const {
+        health: _h, health_other: _ho, confirm_accurate: _a, confirm_not_guaranteed: _b,
+        confirm_consultation_required: _c, consent_contact: _d, confirm_privacy: _e, ...safe
+      } = f;
+      if (safe.full_name || safe.phone || safe.email || safe.goals.length) {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ f: safe, step }));
+      }
+    } catch { /* ignore */ }
+  }, [f, step, status]);
+  function startOver() {
+    try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
+    setF(emptyVipForm()); setStep(1); setErrors({}); setRestored(false);
+  }
 
   const set = <K extends keyof VipFormState>(k: K, v: VipFormState[K]) => setF((p) => ({ ...p, [k]: v }));
   const toggle = (k: "goals" | "target_areas", v: string) =>
@@ -172,10 +229,12 @@ function VipConsultPage() {
         f.current_weight && `Current weight: ${f.current_weight}`,
         f.goal_weight && `Goal weight: ${f.goal_weight}`,
         f.start_period && `Start: ${f.start_period}`,
+        f.visit_frequency === "Not sure yet" && "Visit frequency: Not sure yet",
         f.twice_weekly_ok && `Twice a week OK: ${f.twice_weekly_ok}`,
         f.weekly_ok && `Weekly OK: ${f.weekly_ok}`,
         f.biweekly_ok && `Every two weeks OK: ${f.biweekly_ok}`,
         f.best_days && `Best days: ${f.best_days}`,
+        f.programme_length === "Not sure yet" && "Programme length: Not sure yet",
         f.open_three_months && `Open to 3 months: ${f.open_three_months}`,
         f.open_six_months && `Open to 6 months: ${f.open_six_months}`,
         f.monthly_payment_ok && `Monthly payment OK: ${f.monthly_payment_ok}`,
@@ -184,10 +243,11 @@ function VipConsultPage() {
         f.attendance_barriers && `Attendance barriers: ${f.attendance_barriers}`,
         health.length && `Health: ${health.join("; ")}`,
         f.health_other && `Other health notes: ${f.health_other}`,
-      ].filter(Boolean).join(". "),
+      ].filter(Boolean).join("\n"), // one "Label: value" per line for the owner email and dashboard
       mk_hp: honeypot,
     });
     if (ok) {
+      try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
       setStatus("done");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
@@ -241,6 +301,13 @@ function VipConsultPage() {
             Tell us where you are now, what you would like to work toward and the level of support you are
             looking for. Your answers will help the Melt Elite Aesthetics team prepare for a more focused VIP consultation.
           </p>
+
+          {restored && (
+            <p className="mt-4 text-sm text-taupe">
+              We kept your earlier answers on this device (health answers are never saved).{" "}
+              <button type="button" onClick={startOver} className="text-primary underline underline-offset-4">Start over</button>
+            </p>
+          )}
 
           <ol className="mt-8 flex flex-wrap gap-2" aria-label="Form progress">
             {STEP_LABELS.map((l, i) => {
@@ -409,15 +476,16 @@ function VipConsultPage() {
                   </select>
                   <Err msg={errors.start_period} />
                 </div>
-                <YesNoGroup name="twice_weekly_ok" label="Could you attend sessions twice a week? *" value={f.twice_weekly_ok} onChange={(v) => set("twice_weekly_ok", v)} error={errors.twice_weekly_ok} />
-                <YesNoGroup name="weekly_ok" label="Could you attend appointments weekly? *" value={f.weekly_ok} onChange={(v) => set("weekly_ok", v)} error={errors.weekly_ok} />
-                <YesNoGroup name="biweekly_ok" label="Could you attend appointments once every two weeks? *" value={f.biweekly_ok} onChange={(v) => set("biweekly_ok", v)} error={errors.biweekly_ok} />
+                <ChoiceGroup name="visit_frequency" label="How often could you come in for sessions? *" options={VIP_FREQUENCIES}
+                  value={f.visit_frequency} error={errors.visit_frequency}
+                  onChange={(v) => setF((p) => ({ ...p, visit_frequency: v, ...frequencyToYesNo(v) }))} />
                 <div className="mt-5">
                   <Label htmlFor="best_days">Which days and times are normally best?</Label>
                   <input id="best_days" className={field} value={f.best_days} onChange={(e) => set("best_days", e.target.value)} />
                 </div>
-                <YesNoGroup name="open_three_months" label="Are you open to a three-month programme? *" value={f.open_three_months} onChange={(v) => set("open_three_months", v)} error={errors.open_three_months} />
-                <YesNoGroup name="open_six_months" label="Are you open to a six-month programme? *" value={f.open_six_months} onChange={(v) => set("open_six_months", v)} error={errors.open_six_months} />
+                <ChoiceGroup name="programme_length" label="Which programme length suits you? *" options={VIP_PROGRAMME_LENGTHS}
+                  value={f.programme_length} error={errors.programme_length}
+                  onChange={(v) => setF((p) => ({ ...p, programme_length: v, ...programmeToYesNo(v) }))} />
                 <YesNoGroup name="monthly_payment_ok" label="Are you comfortable with a convenient monthly payment arrangement? *" value={f.monthly_payment_ok} onChange={(v) => set("monthly_payment_ok", v)} error={errors.monthly_payment_ok} />
                 <YesNoGroup name="wants_payment_info" label="Would you like information about available payment-plan options?" value={f.wants_payment_info} onChange={(v) => set("wants_payment_info", v)} />
                 <div className="mt-5">
@@ -476,7 +544,8 @@ function VipConsultPage() {
                   <Summary label="Primary goal" value={f.primary_goal} />
                   <Summary label="Target areas" value={f.target_areas.join(", ")} />
                   <Summary label="Preferred start" value={f.start_period} />
-                  <Summary label="Twice a week" value={f.twice_weekly_ok} />
+                  <Summary label="Visits" value={f.visit_frequency} />
+                  <Summary label="Programme" value={f.programme_length} />
                 </dl>
                 <div className="mt-6 space-y-3">
                   {([
