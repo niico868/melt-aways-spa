@@ -47,20 +47,20 @@ export function VipProgram() {
             </p>
           </div>
 
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              to="/vip"
-              aria-label="Find out more about the Melt Elite Aesthetics VIP Transformation Program"
-              className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-7 py-3.5 font-medium hover:opacity-90 lift-on-hover soft-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-            >
-              <Crown className="w-4 h-4" aria-hidden /> Find out more
-            </Link>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link
               to="/vipconsult"
               aria-label="Book a VIP Transformation Program consultation"
-              className="inline-flex items-center gap-2 rounded-full bg-ink text-background px-7 py-3.5 font-medium hover:opacity-90 lift-on-hover soft-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+              className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-7 py-3.5 font-medium hover:opacity-90 lift-on-hover soft-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
-              Book a consultation
+              <Crown className="w-4 h-4" aria-hidden /> Book a VIP consultation
+            </Link>
+            <Link
+              to="/vip"
+              aria-label="Find out more about the Melt Elite Aesthetics VIP Transformation Program"
+              className="text-sm font-medium text-primary underline underline-offset-4 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+            >
+              Find out more
             </Link>
           </div>
           <p className="mt-4 text-sm text-taupe">

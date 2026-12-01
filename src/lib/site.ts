@@ -114,16 +114,19 @@ export const PACKAGES = [
 export const REVIEWS = [
   {
     initials: "K.B.",
+    highlight: "Ladies, if you lack body self-esteem like myself, rest assured everything is private, heard and confidential.",
     service: "Body Contouring",
     text: "Melt away spa, 10/10, It's the place to be. Mrs. Krystal comes highly trained and very professional in everything she does. Even though she has a busy schedule, she answers questions very promptly, putting her clients first always. Ladies, if you lack body self-esteem like myself, rest assured everything is private, heard and confidential with her. Her staff is just as warm and inviting, bursting with positive energy. I always leave the spa laughing hard. Some times I feel I am highly favored by Krystal, by the love, attention and care she gives me — but that's just her overall genuine character to everyone that crosses her path. I cannot speak highly enough of this exceptional service from the staff and management of Melt Away Spa.",
   },
   {
     initials: "D.S.",
+    highlight: "The compliments are coming in, clothes are fitting differently.",
     service: "Transformation Journey",
     text: "Good morning. I just want to let you know that I'm so happy I made the decision one day to get up and get started. At the beginning it felt like I wasn't getting anywhere, and then came this week where the changes and effort are really starting to show. The compliments are coming in, clothes are fitting differently. I owe it all to you and your skills, knowing how passionate you are about your work and bringing confidence back into people's lives. I'm so proud of you, from the day I stepped through your doors, and now coming into the beautiful ambiance you've created for your customers. Here's to a great flourishing business venture. Can't wait to continue my journey with you.",
   },
   {
     initials: "A.R.",
+    highlight: "I feel overall so much better. I just feel like a new person.",
     service: "Slimming Injections",
     text: "Good evening! I'm so glad I made the decision to start these injections. At first I was skeptical and didn't think it would help my specific circumstances. In the first couple weeks I got a bit discouraged because I wasn't seeing the results I hoped for, but now I'm seeing changes. The change that shocked me the most was the change to my cycle — it was much lighter and the pain was much less. I kept waiting for it to get worse but it never did. My cravings are non-existent and I eat till I'm satisfied and no more. I feel overall so much better, not sluggish and sleepy after meals. I just feel like a new person. I can't wait for the rest of my journey.",
   },

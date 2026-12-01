@@ -143,6 +143,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const isHome = useRouterState({ select: (st) => st.location.pathname === "/" });
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -159,7 +160,8 @@ function RootComponent() {
       <Suspense fallback={null}>
         <div data-public-chrome="site-footer"><Footer /></div>
         <div data-public-chrome="site-whatsapp"><WhatsAppFab /></div>
-        <div data-public-chrome="site-audio"><AmbientAudio /></div>
+        {/* Music button on the homepage only: elsewhere it covers content on small phones. */}
+        {isHome && <div data-public-chrome="site-audio"><AmbientAudio /></div>}
       </Suspense>
       </MotionConfig>
     </QueryClientProvider>

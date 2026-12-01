@@ -2,8 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import {
-  MessageCircle, ArrowRight, Plane, Sparkles, Heart,
-  ClipboardList, UserCog, Wand2, LineChart, Sprout, Star, Quote,
+  MessageCircle, ArrowRight, Plane, Heart,
+  ClipboardList, UserCog, Wand2, LineChart, Sprout, Star, Quote, ShieldCheck, Clock,
 } from "lucide-react";
 import { Section, Eyebrow } from "@/components/Section";
 import { REVIEWS, SERVICES, CONCIERGE_WA, CONCIERGE_MESSAGE, SITE, waClick } from "@/lib/site";
@@ -14,6 +14,7 @@ import { CertProviderStrip } from "@/components/CertProviderStrip";
 import { VipProgram } from "@/components/VipProgram";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { BA_IMAGES } from "@/lib/ba";
+import { CERT_COUNT } from "@/lib/certifications";
 import { absoluteUrl } from "@/lib/seo";
 import heroBanner from "@/assets/hero-banner-treatment.png.media";
 import maVisiting from "@/assets/ma-visiting.png.media";
@@ -46,15 +47,18 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <div className="overflow-hidden">
+      {/* Order follows the visitor's questions: does it work (results, reviews),
+          what can I get (treatments), how does it work (method), is it safe
+          (credentials), then the bigger commitments (finder, VIP, visiting). */}
       <Hero />
       <Reveal><RealResults /></Reveal>
+      <Reveal><ClientReviews /></Reveal>
+      <Reveal><FeaturedTreatments /></Reveal>
+      <Reveal><Method /></Reveal>
+      <CertProviderStrip />
+      <Reveal><TreatmentFinder /></Reveal>
       <Reveal><VipProgram /></Reveal>
       <Reveal><VisitingTrinidad /></Reveal>
-      <Reveal><Method /></Reveal>
-      <Reveal><FeaturedTreatments /></Reveal>
-      <CertProviderStrip />
-      <Reveal><ClientReviews /></Reveal>
-      <Reveal><TreatmentFinder /></Reveal>
     </div>
   );
 }
@@ -132,7 +136,13 @@ function RealResults() {
           >
             <Stat value="4.9" label="Google Rating" sub="Read on Google ↗" icon={<StarRow />} />
           </a>
-          <Stat value="Trusted" label="Across Trinidad and Tobago" sub="and beyond" icon={<Sparkles className="w-7 h-7 text-primary" />} large={false} />
+          <Link
+            to="/certifications"
+            className="block rounded-2xl hover:bg-blush/30 transition-colors"
+            aria-label="See our professional certifications"
+          >
+            <Stat value={String(CERT_COUNT)} label="Professional Certifications" sub="See certificates →" icon={<ShieldCheck className="w-6 h-6" />} />
+          </Link>
         </div>
 
         {/* Result preview cards */}
@@ -143,8 +153,8 @@ function RealResults() {
         </div>
 
         <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
-          <Link to="/gallery" className="inline-flex items-center gap-2 rounded-full bg-background border border-ink/15 px-6 py-3 text-sm font-medium hover:bg-blush lift-on-hover">
-            View All Results
+          <Link to="/gallery" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:gap-2 transition-all">
+            View all results <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </div>
@@ -256,7 +266,7 @@ function Method() {
         </p>
       </div>
 
-      <div ref={wrapRef} className="mt-16 relative">
+      <div ref={wrapRef} className="mt-10 lg:mt-16 relative">
         {/* Vine SVG — grows with scroll */}
         <svg
           className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-0 h-full w-16 pointer-events-none"
@@ -297,22 +307,22 @@ function Method() {
         {/* Mobile subtle line */}
         <div className="lg:hidden absolute left-6 top-4 bottom-4 w-px bg-gradient-to-b from-transparent via-primary/30 to-transparent" aria-hidden />
 
-        <ol className="space-y-12 lg:space-y-20 max-w-5xl mx-auto">
+        <ol className="space-y-4 lg:space-y-20 max-w-5xl mx-auto">
           {steps.map((s, i) => (
-            <li key={s.tag} className={`grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16 items-center`}>
+            <li key={s.tag} className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16 items-center">
               <Reveal
                 direction={i % 2 === 0 ? "left" : "right"}
                 duration={1.0}
-                className={`${i % 2 ? "lg:order-2" : "lg:order-1"} bg-background border border-border/60 rounded-3xl p-7 lg:p-9 card-shadow lift-on-hover hover:-translate-y-1`}
+                className={`${i % 2 ? "lg:order-2" : "lg:order-1"} bg-background border border-border/60 rounded-2xl lg:rounded-3xl p-5 lg:p-9 card-shadow lift-on-hover hover:-translate-y-1`}
               >
                 <div className="flex items-center gap-3 text-primary">
-                  <span className="w-11 h-11 rounded-full bg-blush flex items-center justify-center">
+                  <span className="w-9 h-9 lg:w-11 lg:h-11 rounded-full bg-blush flex items-center justify-center">
                     {s.icon}
                   </span>
                   <span className="text-xs tracking-[0.25em] uppercase">Step 0{i + 1} · {s.tag}</span>
                 </div>
-                <h3 className="mt-4 font-serif text-2xl lg:text-3xl text-ink">{s.title}</h3>
-                <p className="mt-3 text-taupe leading-relaxed">{s.body}</p>
+                <h3 className="mt-3 lg:mt-4 font-serif text-xl lg:text-3xl text-ink">{s.title}</h3>
+                <p className="mt-2 lg:mt-3 text-sm lg:text-base text-taupe leading-relaxed">{s.body}</p>
               </Reveal>
               <div className={`hidden lg:block ${i % 2 ? "lg:order-1" : "lg:order-2"}`} aria-hidden />
             </li>
@@ -321,8 +331,8 @@ function Method() {
       </div>
 
       <div className="mt-14 text-center">
-        <Link to="/treatment-finder" className="inline-flex items-center gap-2 rounded-full bg-fresh text-fresh-foreground px-7 py-4 font-medium hover:opacity-90 lift-on-hover soft-shadow">
-          Find My Treatment Path <ArrowRight className="w-4 h-4" />
+        <Link to="/booking" className="inline-flex items-center gap-2 rounded-full bg-fresh text-fresh-foreground px-7 py-4 font-medium btn-lux soft-shadow">
+          Book a Consultation <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
     </Section>
@@ -332,10 +342,10 @@ function Method() {
 /* ─────────────────── FEATURED TREATMENTS ─────────────────── */
 function FeaturedTreatments() {
   const featured = [
-    { slug: "muscle-toning",   name: "Body Sculpting / Toning", desc: "Define and strengthen targeted areas with body-sculpting support designed to complement your lifestyle.", image: homeToning.url },
-    { slug: "skin-tightening", name: "Skin Tightening",         desc: "Support firmer-looking skin and smoother body definition through treatment plans created around your goals.", image: homeSkinTightening.url },
-    { slug: "cavitation",      name: "Cavitation",              desc: "A non-surgical body-contouring treatment commonly used to support stubborn fat reduction.", image: homeCavitation.url },
-    { slug: "butt-filler",     name: "Butt Filler",             desc: "A consultation-led contouring service designed for shape, volume, and body confidence.", image: homeButtFiller.url },
+    { slug: "muscle-toning",   name: "Body Sculpting / Toning", desc: "Define and strengthen targeted areas with body-sculpting support designed to complement your lifestyle.", image: homeToning.url, minutes: 45 },
+    { slug: "skin-tightening", name: "Skin Tightening",         desc: "Support firmer-looking skin and smoother body definition through treatment plans created around your goals.", image: homeSkinTightening.url, minutes: 60 },
+    { slug: "cavitation",      name: "Cavitation",              desc: "A non-surgical body-contouring treatment commonly used to support stubborn fat reduction.", image: homeCavitation.url, minutes: 45 },
+    { slug: "butt-filler",     name: "Butt Filler",             desc: "A consultation-led contouring service designed for shape, volume, and body confidence.", image: homeButtFiller.url, minutes: 90 },
   ];
   return (
     <Section>
@@ -364,10 +374,12 @@ function FeaturedTreatments() {
               <h3 className="font-serif text-2xl text-ink">{s.name}</h3>
               <p className="mt-2 text-sm text-taupe leading-relaxed flex-1">{s.desc}</p>
               <div className="mt-5 flex items-center justify-between text-sm">
-                <span className="text-xs uppercase tracking-[0.2em] text-primary/70">Starting with consultation</span>
+                <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-primary/70">
+                  <Clock className="w-3.5 h-3.5" aria-hidden /> {s.minutes} min session
+                </span>
                 {/* Pre-select this treatment on the booking page (by its official service name) */}
                 <Link to="/booking" search={{ service: SERVICES.find((x) => x.slug === s.slug)?.name ?? s.name }} className="text-ink font-medium hover:text-primary inline-flex items-center gap-1 hover:gap-2 transition-all">
-                  Book <ArrowRight className="w-3.5 h-3.5" />
+                  Book <span className="sr-only">{s.name}</span> <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </div>
@@ -413,7 +425,7 @@ function ClientReviews() {
               >
                 <Quote className="w-7 h-7 text-primary/40 absolute top-6 right-6" />
                 <StarRow />
-                <p className="mt-5 font-serif text-lg text-ink/90 leading-relaxed line-clamp-2">{r.text}</p>
+                <p className="mt-5 font-serif text-xl font-semibold text-ink leading-snug">“{r.highlight ?? r.text}”</p>
                 <span className="mt-3 inline-block text-xs uppercase tracking-[0.2em] text-primary/70">Read full review →</span>
                 <div className="mt-6 text-sm">
                   <div className="font-medium text-ink">{name}</div>
@@ -487,12 +499,12 @@ function VisitingTrinidad() {
           <p className="mt-3 text-taupe leading-relaxed max-w-2xl">
             Coming home for Carnival, Christmas, or vacation? Start a consultation before you land so we can plan around your event dates and availability.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link to="/visiting" className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-6 py-3 font-medium hover:opacity-90 lift-on-hover soft-shadow">
               <Plane className="w-4 h-4" /> Plan My Visit
             </Link>
-            <a href={CONCIERGE_WA} onClick={waClick(CONCIERGE_MESSAGE)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-fresh text-fresh-foreground px-6 py-3 font-medium hover:opacity-90 lift-on-hover">
-              <MessageCircle className="w-4 h-4" /> Concierge
+            <a href={CONCIERGE_WA} onClick={waClick(CONCIERGE_MESSAGE)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-medium text-primary underline underline-offset-4 hover:opacity-80">
+              <MessageCircle className="w-4 h-4" /> Ask our concierge on WhatsApp
             </a>
           </div>
         </div>
