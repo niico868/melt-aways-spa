@@ -36,7 +36,9 @@ export function CountUp({ value, suffix = "", prefix = "", duration = 2.4, class
     const start = performance.now();
     let raf = 0;
     const tick = (t: number) => {
-      const p = Math.min(1, (t - start) / totalMs);
+      // rAF can hand us a frame time from just before `start`; clamp so the
+      // number never dips below zero (it showed "-1+ Happy Clients").
+      const p = Math.min(1, Math.max(0, (t - start) / totalMs));
       // ease-in-out cubic — smooth acceleration and long, gentle cushion
       const eased = p < 0.5
         ? 4 * p * p * p

@@ -6,7 +6,7 @@ import {
   ClipboardList, UserCog, Wand2, LineChart, Sprout, Star, Quote,
 } from "lucide-react";
 import { Section, Eyebrow } from "@/components/Section";
-import { REVIEWS, CONCIERGE_WA, CONCIERGE_MESSAGE, waClick } from "@/lib/site";
+import { REVIEWS, CONCIERGE_WA, CONCIERGE_MESSAGE, SITE, waClick } from "@/lib/site";
 import { Reveal } from "@/components/motion/Reveal";
 import { CountUp } from "@/components/motion/CountUp";
 import { HeroMedia } from "@/components/HeroCarousel";
@@ -89,6 +89,13 @@ function Hero() {
                 Book a Consultation <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
+            <p className="mt-4 text-sm text-ink/80">
+              Not sure yet?{" "}
+              <a href={SITE.whatsapp} onClick={waClick()} target="_blank" rel="noopener noreferrer"
+                className="font-medium text-primary underline underline-offset-4 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+                Chat with us on WhatsApp
+              </a>
+            </p>
           </Reveal>
         </div>
         <div className="hidden lg:block lg:col-span-5" aria-hidden />
@@ -314,7 +321,7 @@ function Method() {
       </div>
 
       <div className="mt-14 text-center">
-        <Link to="/booking" className="inline-flex items-center gap-2 rounded-full bg-fresh text-fresh-foreground px-7 py-4 font-medium hover:opacity-90 lift-on-hover soft-shadow">
+        <Link to="/treatment-finder" className="inline-flex items-center gap-2 rounded-full bg-fresh text-fresh-foreground px-7 py-4 font-medium hover:opacity-90 lift-on-hover soft-shadow">
           Find My Treatment Path <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
