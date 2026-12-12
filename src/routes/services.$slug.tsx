@@ -26,7 +26,7 @@ export const Route = createFileRoute("/services/$slug")({
     const { service, content } = loaderData;
     const title = `${service.name} in Trinidad | Melt Elite Aesthetics, El Dorado`;
     const lead = (content.tagline || service.desc).replace(/\.$/, "");
-    const desc = `${lead}. Consultation-led ${service.name.toLowerCase()} at Melt Elite Aesthetics in El Dorado, Trinidad. Book a consultation.`;
+    const desc = `${lead}. Consultation-led ${service.name} at Melt Elite Aesthetics in El Dorado, Trinidad. Book a consultation.`;
     const path = `/services/${service.slug}`;
     const image = SERVICE_IMAGES[service.slug];
     return {
