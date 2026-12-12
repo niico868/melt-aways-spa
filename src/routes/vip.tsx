@@ -26,6 +26,8 @@ const INCLUDES = [
   "Body sculpting and muscle toning",
   "Skin tightening",
   "Lymphatic support",
+  "Skin renewal such as Morpheus8, Vampire Facial or Micro-Needling",
+  "Medically screened wellness support such as GLP-1 or peptides, where suitable",
   "Laser hair removal",
   "Red light therapy",
   "Other suitable Melt Elite Aesthetics body, beauty and wellness treatments",
@@ -65,6 +67,14 @@ const STEPS = [
   },
 ];
 
+const COMPARE: [string, string, string][] = [
+  ["Planning", "You choose each treatment as you go", "A roadmap built for your goals at consultation"],
+  ["Treatment order", "Booked one at a time", "Combined and sequenced so each step supports the next"],
+  ["Progress", "Up to you to keep track", "Measurements and milestones recorded and reviewed"],
+  ["Booking", "Next available slot", "Priority appointment booking"],
+  ["Payment", "Pay per visit", "One monthly payment, payment plans on request"],
+];
+
 const SUITABILITY = [
   "Have several related body, beauty or wellness goals",
   "Want a more structured approach than individual appointments",
@@ -93,12 +103,12 @@ function VipPage() {
               Melt Elite Aesthetics VIP Transformation Program
             </p>
             <h1 className="mt-5 font-serif text-3xl lg:text-[2.9rem] leading-[1.08] text-gold">
-              Your Goals. Your Plan.<span className="block">Your Complete Transformation Journey.</span>
+              One Plan. One Practitioner.<span className="block">Progress You Can See.</span>
             </h1>
             <p className="mt-5 text-taupe leading-relaxed max-w-xl">
-              The Melt Elite Aesthetics VIP Transformation Program is designed for clients whose goals may require more
-              than a single service or occasional appointment. Following a private consultation, we create a
-              structured programme around your body, priorities, availability and progress.
+              Think of it as a personal trainer for your body goals. After a private consultation, Krystal builds a
+              three to six month plan around your body, schedule and priorities, puts the right treatments in the
+              right order, and tracks your measurements so the plan can change as you do.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
@@ -151,6 +161,32 @@ function VipPage() {
               ))}
             </ul>
           </div>
+        </div>
+      </Section>
+
+      <Section className="!py-12">
+        <h2 className="font-serif text-2xl lg:text-3xl text-gold">Single visits or a VIP plan?</h2>
+        <p className="mt-3 text-taupe max-w-2xl">Both are welcome. The difference is who keeps track of the bigger picture.</p>
+        <div className="mt-6 overflow-hidden rounded-2xl border border-border/60">
+          <table className="w-full text-sm">
+            <caption className="sr-only">Comparison of single appointments and the VIP Transformation Program</caption>
+            <thead className="bg-cream/70 text-left">
+              <tr>
+                <th scope="col" className="p-4 font-medium text-taupe w-1/3"><span className="sr-only">Feature</span></th>
+                <th scope="col" className="p-4 font-serif text-lg text-ink font-normal">Single appointments</th>
+                <th scope="col" className="p-4 font-serif text-lg text-primary font-normal">VIP programme</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/60 bg-background">
+              {COMPARE.map(([label, single, vip]) => (
+                <tr key={label}>
+                  <th scope="row" className="p-4 text-left font-medium text-ink align-top">{label}</th>
+                  <td className="p-4 text-taupe align-top">{single}</td>
+                  <td className="p-4 text-ink align-top">{vip}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </Section>
 

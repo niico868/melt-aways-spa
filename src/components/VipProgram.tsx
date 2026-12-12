@@ -5,9 +5,9 @@ import { SITE, waLink } from "@/lib/site";
 import vipImage from "@/assets/treatments/Muscle_Toning.png.media";
 
 const PILLARS = [
-  { icon: ClipboardList, title: "Personalized", sub: "Spa Roadmap" },
-  { icon: Users, title: "VIP Support &", sub: "Accountability" },
-  { icon: Sparkles, title: "Advanced", sub: "Treatments" },
+  { icon: ClipboardList, title: "A Plan Built", sub: "For Your Body" },
+  { icon: Users, title: "Progress Tracked", sub: "Every Step" },
+  { icon: Sparkles, title: "Priority Booking,", sub: "One Monthly Payment" },
 ];
 
 export function VipProgram() {
@@ -19,11 +19,11 @@ export function VipProgram() {
             VIP Transformation Program
           </p>
           <h2 className="mt-5 font-serif text-3xl lg:text-[2.9rem] leading-[1.08] text-gold">
-            Bigger Goals Deserve<span className="block">a More Personalized Plan.</span>
+            Bigger Goals Deserve<span className="block">a Plan, Not a Guess.</span>
           </h2>
           <p className="mt-5 text-taupe leading-relaxed max-w-xl">
-            One-on-one spa planning for weight loss, body sculpting, and skin rejuvenation designed
-            around your goals, lifestyle, and timeline.
+            Like a personal trainer for your body goals. Krystal maps out three to six months of body sculpting,
+            skin renewal and wellness treatments in the right order, then tracks your progress and adjusts as you go.
           </p>
 
           <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">

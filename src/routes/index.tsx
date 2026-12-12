@@ -6,7 +6,7 @@ import {
   ClipboardList, UserCog, Wand2, LineChart, Sprout, Star, Quote, ShieldCheck, Clock,
 } from "lucide-react";
 import { Section, Eyebrow } from "@/components/Section";
-import { REVIEWS, SERVICES, CONCIERGE_WA, CONCIERGE_MESSAGE, SITE, waClick } from "@/lib/site";
+import { REVIEWS, SERVICES, NEW_SERVICES, CONCIERGE_WA, CONCIERGE_MESSAGE, SITE, waClick } from "@/lib/site";
 import { Reveal } from "@/components/motion/Reveal";
 import { CountUp } from "@/components/motion/CountUp";
 import { HeroMedia } from "@/components/HeroCarousel";
@@ -14,6 +14,7 @@ import { CertProviderStrip } from "@/components/CertProviderStrip";
 import { VipProgram } from "@/components/VipProgram";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { BA_IMAGES } from "@/lib/ba";
+import { SERVICE_IMAGES } from "@/lib/service-images";
 import { CERT_COUNT } from "@/lib/certifications";
 import { absoluteUrl } from "@/lib/seo";
 import heroBanner from "@/assets/hero-banner-treatment.png.media";
@@ -54,6 +55,7 @@ function Index() {
       <Reveal><RealResults /></Reveal>
       <Reveal><ClientReviews /></Reveal>
       <Reveal><FeaturedTreatments /></Reveal>
+      <Reveal><NewTreatments /></Reveal>
       <Reveal><Method /></Reveal>
       <CertProviderStrip />
       <Reveal><TreatmentFinder /></Reveal>
@@ -391,6 +393,69 @@ function FeaturedTreatments() {
 }
 
 /* ─────────────────── CLIENT REVIEWS ─────────────────── */
+/* ───────────────────── NEW AT MELT ELITE ───────────────────── */
+// Copy stays cautious: no outcome promises, consultation + consent first,
+// and glutathione is never described as skin lightening.
+const NEW_SPOTLIGHT: Record<string, { label: string; line: string }> = {
+  "morpheus8": { label: "Morpheus8", line: "Radiofrequency micro-needling for firmer, smoother-looking skin on the face, neck and body. Krystal is Morpheus8 certified." },
+  "vampire-facial": { label: "Vampire Facial", line: "Micro-needling with platelet-rich plasma (PRP) from your own blood, for a renewed glow." },
+  "micro-needling": { label: "Micro-Needling", line: "Collagen-induction sessions for smoother texture and a more even-looking complexion." },
+  "slimming-injections": { label: "GLP-1 Slimming Injection", line: "Medically supervised weight-management support. Screening and consent come first." },
+  "peptides": { label: "Peptides", line: "GHK-Cu, NAD+ and glutathione, matched to your goals for skin, energy and wellbeing." },
+};
+
+function NewTreatments() {
+  const [lead, ...rest] = [...NEW_SERVICES];
+  const leadInfo = NEW_SPOTLIGHT[lead];
+  return (
+    <section className="bg-gradient-to-b from-background via-cream/50 to-background">
+      <div className="mx-auto max-w-7xl px-5 lg:px-10 py-20 lg:py-28">
+        <div className="max-w-2xl mb-10">
+          <Eyebrow>New at Melt Elite</Eyebrow>
+          <h2 className="font-serif text-4xl lg:text-5xl text-ink leading-tight">
+            Five new ways to renew your skin and support your goals.
+          </h2>
+          <p className="mt-4 text-taupe">
+            Each one starts with a private consultation, so we only recommend what suits you.
+          </p>
+        </div>
+        <div className="grid lg:grid-cols-2 gap-5">
+          <Link to="/services/$slug" params={{ slug: lead }}
+            className="group relative rounded-3xl overflow-hidden min-h-[360px] lg:min-h-full card-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <img src={SERVICE_IMAGES[lead]} alt="" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-700" loading="lazy" />
+            <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/30 to-transparent" aria-hidden />
+            <div className="relative h-full flex flex-col justify-end p-8 text-white">
+              <span className="self-start rounded-full bg-primary px-3 py-1 text-[11px] uppercase tracking-[0.2em] font-semibold">New</span>
+              <h3 className="mt-4 font-serif text-3xl lg:text-4xl">{leadInfo.label}</h3>
+              <p className="mt-2 max-w-md text-white/90 leading-relaxed">{leadInfo.line}</p>
+              <span className="mt-5 inline-flex items-center gap-2 text-sm font-medium">Discover {leadInfo.label} <ArrowRight className="w-4 h-4" aria-hidden /></span>
+            </div>
+          </Link>
+          <div className="grid sm:grid-cols-2 gap-5">
+            {rest.map((slug) => {
+              const info = NEW_SPOTLIGHT[slug];
+              return (
+                <Link key={slug} to="/services/$slug" params={{ slug }}
+                  className="group bg-background rounded-3xl overflow-hidden border border-border/60 card-shadow lift-on-hover flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <div className="relative aspect-[16/10] overflow-hidden bg-blush">
+                    <img src={SERVICE_IMAGES[slug]} alt="" className="w-full h-full object-cover group-hover:scale-105 transition duration-700" loading="lazy" />
+                    <span className="absolute top-3 left-3 rounded-full bg-primary text-primary-foreground px-2.5 py-0.5 text-[10px] uppercase tracking-[0.2em] font-semibold">New</span>
+                  </div>
+                  <div className="p-5 flex flex-col flex-1">
+                    <h3 className="font-serif text-xl text-ink">{info.label}</h3>
+                    <p className="mt-1.5 text-sm text-taupe leading-relaxed flex-1">{info.line}</p>
+                    <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary">Learn more <ArrowRight className="w-3.5 h-3.5" aria-hidden /></span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function ClientReviews() {
   const REVIEW_NAMES: Record<string, string> = {
     "K.B.": "Kayla",
