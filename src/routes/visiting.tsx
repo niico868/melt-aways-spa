@@ -206,6 +206,7 @@ const OCCASIONS = [
 
 const TREATMENTS = [
   "Body Contouring", "Fat Melting", "Cavitation", "Skin Tightening", "Anti-Aging",
+  "Micro-Needling", "Vampire Facial", "Morpheus8",
   "Wellness", "Peptides", "Slimming Injections", "Lymphatic Drainage",
   "Muscle Toning", "Breast Filler", "Butt Filler", "Facial", "Not sure yet",
 ];

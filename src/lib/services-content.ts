@@ -17,6 +17,14 @@ export type ServiceContent = {
   sessions: string;          // e.g. "6–10 sessions recommended"
   faqs: ServiceFaq[];        // shown in an accordion
   disclaimer?: string;       // optional safety / results-vary note
+  options?: ServiceOption[]; // optional "Options and use cases" cards
+};
+
+export type ServiceOption = {
+  name: string;              // e.g. "GHK-Cu"
+  summary: string;           // what it is, 1–2 sentences
+  useCases: string[];        // what clients ask for it for
+  note?: string;             // caution / evidence note
 };
 
 export const SERVICES_CONTENT: Record<string, ServiceContent> = {
@@ -531,95 +539,77 @@ export const SERVICES_CONTENT: Record<string, ServiceContent> = {
   },
   "slimming-injections": {
     slug: "slimming-injections",
-    tagline: "Target small areas of resistant fat and improve body contour",
-    overview: "Fat melting is a broad term for non surgical and minimally invasive treatments designed to reduce or reshape selected pockets of fat. Depending on the treatment area, skin condition and your suitability, Melt Elite Aesthetics may recommend ultrasonic cavitation, radiofrequency body contouring, Endolift or a combination of appropriate techniques. These treatments are intended to refine body contours rather than produce major weight loss. A consultation is required to determine which option may be suitable and what level of change would be realistic.",
-    howItWorks: "Fat reduction treatments use different forms of controlled energy or tissue treatment to target localised fat. Some methods may disrupt or damage selected fat cells so their contents can be gradually processed by the body. Others primarily tighten the surrounding tissue, encourage collagen activity or improve the visible shape of the area. Your treatment begins with a body assessment, followed by a personalised recommendation based on the location and depth of the fat, skin firmness, medical history and desired outcome.",
-    benefits: ["May reduce the appearance of small pockets of resistant fat",
-    "Refines the contour of selected areas",
-    "May improve definition around the waist, abdomen or jawline",
-    "Supports a smoother and more balanced body shape",
-    "May improve skin firmness when combined with a tightening treatment",
-    "Can complement a wider body contouring programme",
-    "May support visible contour improvements after weight loss"],
-    idealFor: ["Lower or upper abdominal fullness",
-    "Fat around the waist and love handles",
-    "Small areas of back or bra line fullness",
-    "Upper arm fullness",
-    "Inner or outer thigh fullness",
-    "Small pockets of fat around the hips",
-    "Fullness beneath the chin",
-    "Reduced jawline definition",
-    "Localised fat remaining after weight loss",
-    "Uneven contours following changes in body weight"],
-    whatToExpect: "The treatment experience depends on the method selected. External body contouring may involve a handheld applicator being moved across the skin while your comfort and the treatment area are monitored. You may experience warmth, pressure, vibration, tingling, pulling or temporary tenderness. Ultrasonic cavitation may also produce a ringing sound during treatment. Endolift follows a different clinical process because a fine laser fibre is introduced beneath the skin and may require local anaesthetic. Results generally develop gradually, and temporary swelling or fluid changes may initially affect the appearance of the treated area.",
-    aftercare: "Aftercare will depend on the treatment performed. You may be advised to keep the area clean, maintain normal hydration unless medically restricted, resume light movement, avoid excessive heat and avoid rubbing sensitive skin. Compression garments, temporary exercise restrictions or additional recovery instructions may apply after minimally invasive treatment. Continue balanced eating and regular physical activity to help maintain your results. Contact Melt Elite Aesthetics if you develop severe pain, blistering, unusual discolouration, worsening swelling, fever or another unexpected reaction. The instructions provided by your practitioner should always take priority.",
-    duration: "Treatment time varies according to the method selected, the size and number of areas being treated and whether techniques are being combined. Your expected appointment length will be confirmed during consultation.",
-    sessions: "The number of sessions depends on the treatment, area and intended result. External treatments such as ultrasonic cavitation may be recommended as a spaced series, while some minimally invasive procedures may involve one treatment followed by a review. Additional sessions should be based on reassessment and how your body responds rather than a fixed package alone.",
+    tagline: "Medically supervised GLP-1 weight-management support",
+    overview: "Slimming injections at Melt Elite Aesthetics refer to GLP-1 based weight-management medicines, such as semaglutide or tirzepatide. These are prescription medicines that act on appetite and fullness signals and can support weight loss as part of a plan that includes nutrition, movement and regular review. They are not suitable for everyone, they are not a quick fix, and they must be prescribed and monitored by an appropriately licensed medical professional. Every client starts with a consultation, a health and medication review and a signed consent form.",
+    howItWorks: "GLP-1 medicines copy a hormone the body releases after eating. They can slow how quickly the stomach empties, increase the feeling of fullness and reduce appetite and cravings. Tirzepatide also acts on a second hormone pathway (GIP). Treatment usually starts at a low dose given as a small injection under the skin once a week, then increases gradually only if it is well tolerated. Your weight, side effects and wellbeing are reviewed along the way.",
+    benefits: ["Can reduce appetite and persistent cravings",
+    "Can help you feel full sooner and for longer",
+    "Can support weight loss when combined with nutrition and lifestyle changes",
+    "Weekly dosing with regular check-ins",
+    "Can be paired with body-contouring treatments as part of a wider plan"],
+    idealFor: ["Adults who meet the medical criteria for weight-management medicine, as assessed by a licensed prescriber",
+    "Clients who have struggled to lose weight with diet and exercise alone",
+    "Clients willing to attend follow-ups and report side effects",
+    "Clients ready to pair treatment with eating and activity changes"],
+    whatToExpect: "Your first visit covers your goals, health history, current medicines, and measurements such as weight and waist. Blood tests or a doctor's clearance may be requested. If treatment is appropriate, you will be told the medicine name, how to use and store it, expected benefits, common and serious side effects, and what to do if something goes wrong. Common side effects include nausea, reduced appetite, constipation, diarrhoea, indigestion and tiredness, especially when the dose increases.",
+    aftercare: "Use the medicine only as prescribed and never change the dose or share it. Store it as instructed. Eat smaller meals, drink enough water and prioritise protein. Attend every review. Seek urgent medical help for severe or persistent stomach pain (which can spread to the back), persistent vomiting, signs of dehydration, yellowing of the skin or eyes, a lump or swelling in the neck, difficulty swallowing, or signs of an allergic reaction.",
+    duration: "The first consultation takes longer than follow-ups. Weekly injections take a few minutes. Your schedule is confirmed at consultation.",
+    sessions: "This is an ongoing programme, usually several months, with dose changes and reviews. Weight may return if treatment stops without lasting lifestyle changes, so a plan for stopping is discussed too.",
     faqs: [{
-      question: "When may I notice a difference?",
-      answer: "Some clients may notice temporary changes in the shape or feel of the area shortly after treatment. Meaningful fat reduction generally develops gradually as the body responds. Timing may be influenced by the selected treatment, amount and depth of fat, skin firmness, weight stability, lifestyle and the number of sessions completed."
+      question: "Who should not use GLP-1 medicines?",
+      answer: "They are not suitable if you are pregnant, trying to conceive or breastfeeding, are under 18, have a personal or family history of medullary thyroid cancer or MEN2, or have had pancreatitis. Extra caution or medical clearance is needed for gallbladder disease, kidney problems, diabetic eye disease, a history of eating disorders, and if you take insulin or other diabetes medicines. GLP-1 medicines can also affect how well the contraceptive pill is absorbed with some products."
     },
     {
-      question: "How long may the results last?",
-      answer: "Results may be maintained for an extended period, but the remaining fat cells can still enlarge if body weight increases. Stable weight, balanced nutrition, regular physical activity, adequate sleep and suitable maintenance treatments may help preserve the outcome."
+      question: "How much weight will I lose?",
+      answer: "Results vary from person to person and cannot be promised. They depend on the medicine, the dose you reach, your starting point, your health and the changes you make to eating and activity."
     },
     {
-      question: "Does fat reduction hurt?",
-      answer: "Many external treatments produce manageable sensations such as warmth, pressure, vibration or tenderness. Endolift may involve local anaesthetic and can cause temporary swelling, tenderness or bruising. Tell your practitioner immediately if you experience burning, sharp pain or anything unusual."
+      question: "Can I buy these injections online instead?",
+      answer: "We advise against it. Unregulated or 'research' products may contain the wrong ingredient, strength or contaminants. GLP-1 medicines should come through a legitimate prescribing and pharmacy pathway."
     },
     {
-      question: "Is there downtime?",
-      answer: "External treatments often require little interruption to normal activities. Temporary redness, warmth, tenderness, swelling, bruising, tingling, numbness or skin sensitivity may occur. Minimally invasive treatments such as Endolift may require more recovery time and specific aftercare."
-    },
-    {
-      question: "Is fat melting a weight-loss treatment?",
-      answer: "No. Fat melting is intended to refine selected areas of localised fat rather than treat general weight gain or produce major weight loss. It does not replace exercise, balanced nutrition or medically supervised weight management."
-    },
-    {
-      question: "Are fat reduction treatments safe?",
-      answer: "Non surgical fat reduction may be performed safely when the client is appropriately assessed and suitable equipment is used by a properly trained practitioner. However, every treatment carries possible risks. The risks associated with the specific method should be explained before consent."
-    },
-    {
-      question: "Who may require medical clearance or postponed treatment?",
-      answer: "Treatment may need to be postponed or medically cleared if you are pregnant or breastfeeding, have an active infection, unexplained lump, hernia, bleeding disorder, uncontrolled diabetes, reduced sensation, liver or kidney disease, implanted electronic device, recent surgery, significant circulatory condition or another condition that could affect treatment or recovery."
+      question: "Do I need to tell my doctor?",
+      answer: "Yes, please tell your doctor and any surgeon or anaesthetist that you are using a GLP-1 medicine, especially before a procedure that needs sedation, as these medicines slow stomach emptying."
     }],
+    disclaimer: "Prescription medicine. Information here is general and is not medical advice. Results vary and are not guaranteed. A consultation, health screening, licensed prescriber approval and signed consent form are required.",
   },
   "peptides": {
     slug: "peptides",
-    tagline: "Personalised peptide support for weight management, hormonal wellness and healthier-looking skin",
-    overview: "Peptides are short chains of amino acids that act as signalling molecules within the body. Depending on the product selected, peptide therapy can support medically supervised weight management, clinically identified hormone-related concerns or improvements in the condition and appearance of the skin. Because different peptides have different purposes, benefits and safety considerations, treatment must be recommended according to the exact product, your health history and your individual goals. Prescription or injectable peptide therapy requires assessment and supervision by an appropriately licensed medical professional.",
+    tagline: "GHK-Cu, NAD+ and glutathione: consultation-led support for skin, energy and wellbeing",
+    overview: "Our peptide and wellness options are GHK-Cu (a copper peptide), NAD+ (a coenzyme involved in cellular energy) and glutathione (an antioxidant). Each has a different purpose, so the use case matters: skin quality, energy and recovery, antioxidant support, or a supplemental role alongside a hormonal or weight-management plan. Peptides are short chains of amino acids that act as signalling molecules within the body. Depending on the product selected, peptide therapy can support medically supervised weight management, clinically identified hormone-related concerns or improvements in the condition and appearance of the skin. Because different peptides have different purposes, benefits and safety considerations, treatment must be recommended according to the exact product, your health history and your individual goals. Prescription or injectable peptide therapy requires assessment and supervision by an appropriately licensed medical professional.",
     howItWorks: "Different peptides interact with specific receptors and biological pathways within the body. Weight-management peptides can influence appetite, fullness, digestion and metabolic activity. Hormone-related peptides can stimulate or regulate selected hormonal pathways when there is an appropriate clinical reason for treatment. Skincare peptides can support collagen activity, hydration, repair and the visible condition of the skin. Treatment begins with a consultation in which the clinician reviews your concerns, medical history, medications, allergies and relevant test results. If peptide therapy is considered suitable, the exact product, dosage, administration method, schedule and monitoring requirements will be explained.",
-    benefits: ["Can help regulate appetite and reduce persistent food cravings",
-    "Can support longer-lasting fullness and improved portion control",
-    "Can contribute to meaningful weight loss when paired with nutrition and lifestyle support",
-    "Can support reductions in waist circumference and improvements in overall body composition",
-    "Can help improve selected markers of metabolic health during medically supervised weight management",
-    "Can support healthy hormone activity when prescribed for a clinically identified hormonal concern",
-    "Can target specific hormone-related symptoms or deficiencies through a personalised medical plan",
-    "Can support energy, recovery, sexual wellness and physical wellbeing when an appropriate medical indication is identified",
-    "Certain skincare peptides can support collagen and elastin activity",
-    "Can soften the visible appearance of fine lines and early signs of ageing",
-    "Can support firmer, smoother and more resilient-looking skin",
-    "Can improve skin hydration, texture and overall radiance",
-    "Can complement professional skincare and anti-ageing treatment programmes",
-    "Provides a personalised approach based on the peptide selected, your health and your treatment goals"],
-    idealFor: ["Adults seeking medically supervised weight-management support",
-    "Persistent appetite or food cravings affecting weight-management efforts",
-    "Adults who require individual assessment before beginning injectable treatment",
-    "Clinically identified hormone-related concerns",
-    "Selected symptoms associated with an appropriate hormonal or metabolic condition",
-    "Clients seeking support for energy, recovery or sexual wellness where medically appropriate",
-    "Fine lines and early visible signs of ageing",
-    "Reduced skin firmness or elasticity",
-    "Dry, dull or uneven-looking skin",
-    "Clients seeking stronger collagen and skincare support",
-    "Adults prepared to complete recommended examinations or laboratory testing",
-    "Clients willing to follow prescribed dosing and monitoring requirements",
-    "Clients seeking professional guidance instead of purchasing unverified peptide products"],
+    benefits: ["A product chosen for your specific use case rather than a one-size-fits-all approach",
+    "Topical and in-clinic GHK-Cu options can support firmer, smoother-looking skin",
+    "NAD+ and glutathione are offered as supplemental support for energy, recovery and antioxidant needs",
+    "Can complement a weight-management, hormonal or skin plan when your clinician agrees it fits",
+    "Health screening and review before and during treatment"],
+    idealFor: ["Adults wanting skin-quality support alongside other skin treatments",
+    "Clients looking for supplemental wellness support for energy or recovery",
+    "Clients already on a weight-management or hormonal plan who want supplemental support, with their prescriber's agreement",
+    "Clients willing to share their full health history, medicines and supplements",
+    "Clients who want professional guidance instead of buying unverified products online"],
     whatToExpect: "Your first appointment includes a discussion about your health, concerns and desired outcome. The clinician can examine you, review existing laboratory results or request additional testing before recommending treatment. If peptide therapy is appropriate, you will be told the name of the product, its intended purpose, available evidence, expected benefits, limitations, alternatives and possible risks. Prescription peptides can be administered beneath the skin using a small needle, although the route and frequency depend on the selected medicine. Skincare peptides can instead be applied topically or included in a professional skincare programme. Temporary discomfort, redness, swelling, itching or bruising can occur around an injection site. Other effects depend on the particular peptide used.",
     aftercare: "Use prescription peptide medication only as directed and do not change the dose, frequency or injection schedule without medical approval. Follow the storage instructions supplied with the product, as certain peptide medicines require refrigeration and protection from light. Wash your hands before administration, use a new sterile needle where applicable, rotate approved injection sites and dispose of used sharps in a suitable container. Do not share medication or use a product prescribed for another person. Attend monitoring appointments and complete any requested laboratory testing. For topical skincare peptides, follow the recommended application instructions and use appropriate sun protection. Seek urgent medical assistance if you experience difficulty breathing, facial or throat swelling, fainting, severe abdominal pain, persistent vomiting, chest pain, a severe headache or another serious reaction.",
     duration: "The administration of an injection can be brief, but the initial medical consultation and follow-up appointments require additional time. Appointment length depends on the peptide being considered, the required health assessment, injection education and whether laboratory testing is needed. Topical peptide treatments vary according to the skincare procedure selected.",
     sessions: "There is no single peptide programme suitable for every client. Treatment frequency and duration depend on the exact product, treatment purpose, prescribed dosage, response, side effects and monitoring results. Weight-management and hormone-related peptide treatments can require ongoing medical supervision. Skincare peptides can be used through a planned professional treatment series or suitable homecare routine. Treatment should be adjusted or discontinued when it is ineffective, poorly tolerated or no longer medically appropriate.",
+    options: [{
+      name: "GHK-Cu (copper peptide)",
+      summary: "A naturally occurring copper-binding peptide best known in skincare. Most of the research is on topical use; evidence for injected GHK-Cu is limited.",
+      useCases: ["Skin quality, firmness and the look of fine lines", "Support after skin treatments such as micro-needling", "Hair and scalp care, after assessment"],
+      note: "Not suitable during pregnancy or breastfeeding, or with copper sensitivity or Wilson's disease."
+    },
+    {
+      name: "NAD+",
+      summary: "A coenzyme every cell uses to make energy. Levels fall with age, and NAD+ is offered as a wellness support. Research on its benefits in healthy adults is still early.",
+      useCases: ["Energy and general wellbeing support", "Recovery and healthy-ageing goals", "Supplemental support alongside nutrition and sleep"],
+      note: "Can cause flushing, nausea, chest tightness or cramping if given too quickly. Needs extra review if you have heart, liver or kidney conditions."
+    },
+    {
+      name: "Glutathione",
+      summary: "An antioxidant made by the body from three amino acids. It is offered as antioxidant and wellness support. We do not offer it as a skin-lightening treatment.",
+      useCases: ["Antioxidant and general wellness support", "Supplemental support during periods of stress or recovery", "Skin-health support as part of a wider plan"],
+      note: "Not suitable during pregnancy or breastfeeding. Tell us about asthma, allergies and any medicines. Rare allergic reactions can occur."
+    }],
     faqs: [{
       question: "What types of peptides are used in aesthetic and wellness care?",
       answer: "Peptides used in this field generally fall into three broad groups: prescription medicines for medically supervised weight management, products that influence selected hormone-related pathways and topical skincare peptides intended to support collagen, hydration or skin renewal. These products do not have the same purpose, level of evidence, method of administration or regulatory status."
@@ -668,6 +658,106 @@ export const SERVICES_CONTENT: Record<string, ServiceContent> = {
       question: "Can I purchase peptides online and inject them myself?",
       answer: "This is not recommended. Products labelled for research use can have uncertain ingredients, strength, sterility and manufacturing quality. Incorrect dosing, contamination, improper storage and unsafe injection techniques can cause serious harm. Injectable peptide treatment should be prescribed and monitored by an appropriately licensed medical professional."
     }],
+    disclaimer: "Information here is general and is not medical advice. Evidence varies by product and results are not guaranteed. A consultation, health screening and signed consent form for the specific product are required before treatment.",
+  },
+  "micro-needling": {
+    slug: "micro-needling",
+    tagline: "Collagen-induction treatment for smoother, more even-looking skin",
+    overview: "Micro-needling, also called collagen induction therapy, uses a sterile device with very fine needles to create controlled micro-channels in the skin. The skin's natural repair response can support collagen and elastin activity, which may gradually improve the look of texture, fine lines, enlarged pores and certain types of acne scarring. It is a skin-quality treatment rather than a lift, and results build over a course of sessions. A consultation and skin assessment are required first.",
+    howItWorks: "After cleansing, a topical numbing cream may be applied for comfort. A single-use sterile needle cartridge is then passed over the treatment area at a depth chosen for your skin and concern. A suitable serum may be used to help the device glide. The tiny, controlled injuries encourage the skin to repair and renew over the following weeks.",
+    benefits: ["May improve the look of uneven texture and roughness",
+    "May soften the appearance of fine lines",
+    "May reduce the visibility of some acne scarring and enlarged pores",
+    "Supports a brighter, more even-looking complexion",
+    "Can be combined with other skin treatments as part of a plan"],
+    idealFor: ["Dull or uneven skin texture",
+    "Fine lines and early signs of ageing",
+    "Mild to moderate acne scarring (not active breakouts)",
+    "Enlarged-looking pores",
+    "Some stretch marks, after assessment"],
+    whatToExpect: "Most clients feel light pressure or a scratching sensation once numbing has taken effect. Skin usually looks pink to red, similar to mild sunburn, for one to three days, and may feel tight or dry. Minor pinpoint bleeding, swelling or flaking can occur.",
+    aftercare: "Keep the skin clean, avoid make-up for at least 24 hours, and avoid the sun, heat, saunas, swimming, exfoliants, retinoids and active acids for the period your practitioner advises. Use a gentle moisturiser and a broad-spectrum sunscreen daily. Contact us if you notice increasing pain, pus, spreading redness, fever or any unexpected reaction.",
+    duration: "About 60 minutes including numbing time. Your exact appointment length is confirmed at consultation.",
+    sessions: "A course of sessions spaced several weeks apart is usually recommended. The number depends on your skin and goals and is reviewed as you go.",
+    faqs: [{
+      question: "Does micro-needling hurt?",
+      answer: "Numbing cream is usually applied first, so most clients describe pressure or a scratching feeling rather than pain. Bony areas can feel more sensitive. Tell your practitioner at any time if you are uncomfortable."
+    },
+    {
+      question: "Who should not have micro-needling?",
+      answer: "Treatment may be postponed or unsuitable if you are pregnant or breastfeeding, have active acne, cold sores, eczema, psoriasis or infection in the area, a bleeding disorder, a history of keloid scarring, poorly controlled diabetes, or have recently used isotretinoin. Please disclose all medicines and skin conditions at consultation."
+    },
+    {
+      question: "Is micro-needling the same as a Vampire Facial or Morpheus8?",
+      answer: "They are related. A Vampire Facial combines micro-needling with your own platelet-rich plasma (PRP). Morpheus8 adds radiofrequency energy through the needles for deeper tightening. Your consultation will help decide which, if any, suits you."
+    }],
+    disclaimer: "Results vary from person to person and are not guaranteed. A consultation, skin assessment and signed consent form are required before treatment.",
+  },
+  "vampire-facial": {
+    slug: "vampire-facial",
+    tagline: "Micro-needling with your own platelet-rich plasma (PRP)",
+    overview: "A Vampire Facial combines micro-needling with platelet-rich plasma (PRP) prepared from a small sample of your own blood. PRP contains growth factors that are applied to the skin during micro-needling, with the aim of supporting the skin's natural renewal. Clients often choose it for dullness, texture, fine lines and some acne scarring. Evidence for PRP in skin rejuvenation is still developing, so results vary and are not guaranteed. A consultation, health screening and signed consent are required.",
+    howItWorks: "A small amount of blood is drawn from your arm, usually similar to a routine blood test. The sample is spun in a centrifuge to separate the platelet-rich plasma. After numbing cream, the skin is micro-needled with a single-use sterile cartridge and the PRP is applied over, and worked into, the treated skin. Because PRP comes from your own blood, the risk of an allergic reaction to it is low, but the blood draw and needling still carry risks that will be explained.",
+    benefits: ["May improve skin texture and tone",
+    "May soften the look of fine lines",
+    "May reduce the visibility of some acne scarring",
+    "Supports a brighter, healthier-looking glow",
+    "Uses your own plasma rather than a synthetic product"],
+    idealFor: ["Dull, tired-looking skin",
+    "Uneven texture or enlarged-looking pores",
+    "Fine lines and early signs of ageing",
+    "Mild to moderate acne scarring (not active acne)",
+    "Clients comfortable with a small blood draw"],
+    whatToExpect: "Expect a brief blood draw, then numbing, then micro-needling with PRP. The skin is usually red and may look slightly bruised or swollen for a few days. Bruising at the blood-draw site is possible. Most people return to normal routines within a few days, but plan around visible redness.",
+    aftercare: "Leave the PRP on the skin for the time advised (often several hours). Avoid make-up, sun, heat, sweating, swimming, alcohol, exfoliants, retinoids and active acids for the period your practitioner gives you. Use a gentle cleanser, moisturiser and daily sunscreen once allowed. Contact us if you develop increasing pain, pus, spreading redness, fever or unusual bruising.",
+    duration: "About 90 minutes, including the blood draw, preparation and numbing. Confirmed at consultation.",
+    sessions: "A short course spaced several weeks apart is commonly suggested, followed by occasional maintenance. Your plan is set and reviewed at consultation.",
+    faqs: [{
+      question: "Who should not have a Vampire Facial?",
+      answer: "It may be unsuitable or need medical clearance if you are pregnant or breastfeeding, have a blood or platelet disorder, anaemia, are on blood thinners, have active skin infection, cold sores, active acne in the area, cancer, a history of keloids or a fear of needles that makes a blood draw unsafe. Please disclose all medicines and supplements."
+    },
+    {
+      question: "Is the blood draw painful?",
+      answer: "It feels like a normal blood test: a quick pinch. A small bruise can appear at the site."
+    },
+    {
+      question: "When will I see results?",
+      answer: "Any glow straight after treatment is mostly temporary. Changes in texture and fine lines, if they occur, tend to develop gradually over weeks as the skin renews."
+    }],
+    disclaimer: "Results vary and are not guaranteed. PRP evidence is still developing. A consultation, health screening and signed consent form are required before treatment.",
+  },
+  "morpheus8": {
+    slug: "morpheus8",
+    tagline: "Radiofrequency micro-needling to firm and refine the skin",
+    overview: "Morpheus8 is a radiofrequency (RF) micro-needling treatment. Fine needles deliver controlled radiofrequency energy beneath the surface of the skin, combining the collagen-stimulating effect of micro-needling with heat in the deeper layers. It is used to support firmer, smoother-looking skin on the face, neck and selected body areas, and to improve the look of texture, some acne scarring and mild laxity. It is not a surgical lift, and results develop gradually. A consultation and skin assessment are required to decide whether it suits you.",
+    howItWorks: "After cleansing, numbing cream is applied and left to work. The handpiece is pressed to the skin in a mapped pattern; its needles enter the skin and release short pulses of radiofrequency energy at depths chosen for the area. This controlled heat and micro-injury prompt the skin's repair process, which supports new collagen over the following months.",
+    benefits: ["May improve the look of mild skin laxity",
+    "Supports firmer, smoother-looking skin",
+    "May refine texture and the look of acne scarring",
+    "May help define the jawline and neck area",
+    "Can treat face and selected body areas"],
+    idealFor: ["Mild to moderate skin laxity on the face, jawline or neck",
+    "Uneven texture and enlarged-looking pores",
+    "Acne scarring (not active acne)",
+    "Selected body areas such as the abdomen, arms or knees, after assessment",
+    "Clients looking for a non-surgical option with some downtime"],
+    whatToExpect: "With numbing, most clients feel heat and prickling, stronger over bony areas. Afterwards the skin is usually red and swollen for a few days, and may show small grid marks, dryness or flaking. Bruising is possible. Plan for a few days of visible redness.",
+    aftercare: "Keep the area clean, avoid make-up for at least 24 hours, and avoid the sun, heat, saunas, intense exercise, exfoliants, retinoids and active acids for the period advised. Moisturise and use a broad-spectrum sunscreen daily. Contact us if you notice blistering, increasing pain, pus, spreading redness, fever or unusual changes in skin colour.",
+    duration: "About 60 to 90 minutes including numbing, depending on the area. Confirmed at consultation.",
+    sessions: "Often one to three sessions spaced several weeks apart, with results continuing to develop for months. Your plan is set and reviewed at consultation.",
+    faqs: [{
+      question: "How is Morpheus8 different from regular micro-needling?",
+      answer: "Regular micro-needling creates controlled micro-channels only. Morpheus8 also delivers radiofrequency heat through the needles at chosen depths, which is aimed at deeper firming. It usually involves more downtime."
+    },
+    {
+      question: "Who should not have Morpheus8?",
+      answer: "It may be unsuitable or postponed if you are pregnant or breastfeeding, have a pacemaker or other implanted electronic device, metal implants in the area, active infection, cold sores or acne in the area, a bleeding disorder, a history of keloids, recent isotretinoin use, recent fillers in the area, or certain autoimmune conditions. Please disclose all medicines and treatments."
+    },
+    {
+      question: "Is there downtime?",
+      answer: "Yes, usually a few days of redness and swelling, sometimes longer on the body or at higher settings. Your practitioner will explain what to expect for your plan."
+    }],
+    disclaimer: "Results vary and are not guaranteed. A consultation, skin assessment and signed consent form are required before treatment.",
   },
   "body-contouring": {
     slug: "body-contouring",

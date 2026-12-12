@@ -91,15 +91,18 @@ export const NAV = [...NAV_LEFT, ...NAV_RIGHT] as const;
 
 export const SERVICES = [
   { slug: "fat-melting", name: "Fat Melting", desc: "Target stubborn areas with non-surgical body-contouring treatments designed to support a slimmer, more sculpted look." },
-  { slug: "skin-tightening", name: "Skin Tightening", desc: "Support firmer-looking skin and smoother body definition through treatment plans created around your goals." },
-  { slug: "anti-aging", name: "Anti-Aging", desc: "Refresh the appearance of your skin with treatments focused on glow, firmness, texture, and confidence." },
   { slug: "muscle-toning", name: "Muscle Toning", desc: "Help define and strengthen targeted areas with body-sculpting support designed to complement your lifestyle." },
   { slug: "breast-filler", name: "Breast Filler", desc: "A consultation-led enhancement service for clients seeking fuller, more balanced-looking results." },
   { slug: "butt-filler", name: "Butt Filler", desc: "A consultation-led contouring service designed for shape, volume, and body confidence." },
+  { slug: "anti-aging", name: "Anti-Aging", desc: "Refresh the appearance of your skin with treatments focused on glow, firmness, texture, and confidence." },
+  { slug: "micro-needling", name: "Micro-Needling", desc: "Collagen-induction treatment to support smoother texture, finer-looking lines and a more even complexion." },
+  { slug: "vampire-facial", name: "Vampire Facial", desc: "Micro-needling with platelet-rich plasma (PRP) from your own blood, for glow and skin renewal." },
+  { slug: "morpheus8", name: "Skin Tightening – Morpheus8", desc: "Radiofrequency micro-needling to support firmer, smoother-looking skin on the face, neck and body." },
+  { slug: "skin-tightening", name: "Skin Tightening – Endolift", desc: "Minimally invasive laser treatment beneath the skin to support firmer contours and refine small areas of fat." },
   { slug: "cavitation", name: "Cavitation", desc: "A non-surgical body-contouring treatment commonly used to support stubborn fat reduction." },
   { slug: "lymphatic-drainage", name: "Lymphatic Drainage", desc: "A gentle treatment designed to support circulation, reduce fluid retention, and assist post-treatment recovery." },
-  { slug: "slimming-injections", name: "Slimming Injections", desc: "A wellness and weight-support service that requires proper consultation before recommendation." },
-  { slug: "peptides", name: "Peptides", desc: "Support anti-aging, wellness, and body goals through guided peptide-based treatment options." },
+  { slug: "slimming-injections", name: "Slimming Injection – GLP-1", desc: "Medically supervised GLP-1 weight-management support. Consultation, screening and consent required." },
+  { slug: "peptides", name: "Peptides – GHK-Cu, NAD+ & Glutathione", desc: "Consultation-led support for skin, energy and wellbeing, matched to your use case. Consent required." },
   { slug: "body-contouring", name: "Body-Contouring", desc: "Personalised treatment paths designed to help sculpt, define, and support your ideal body goals." },
   { slug: "iv-therapy", name: "IV Therapy", desc: "Consultation-led intravenous infusions to support hydration, wellness, recovery and radiance." },
 ];

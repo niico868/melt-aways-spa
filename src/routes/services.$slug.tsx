@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Section, Eyebrow } from "@/components/Section";
 import { SERVICES } from "@/lib/site";
+import { SERVICE_IMAGES, CONSENT_REQUIRED } from "@/lib/service-images";
 import { BUSINESS_ID, absoluteUrl, breadcrumbJsonLd, canonicalUrl, jsonLdScript, ogImageMeta } from "@/lib/seo";
 import { SERVICES_CONTENT, type ServiceContent } from "@/lib/services-content";
 import {
@@ -9,33 +10,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import fatMelting from "@/assets/treatments/Fat_Melting.png.media";
-import skinTight from "@/assets/treatments/Skin_Tightening.png.media";
-import antiAging from "@/assets/treatments/Anti_Aging.png.media";
-import muscleToning from "@/assets/treatments/Muscle_Toning.png.media";
-import breastFiller from "@/assets/treatments/Breast_Filler.png.media";
-import buttFiller from "@/assets/treatments/Butt_Lift.png.media";
-import cavitation from "@/assets/treatments/Cavitation.jpg.media";
-import lymphatic from "@/assets/treatments/Lymphatic_Drainage.png.media";
-import slimming from "@/assets/treatments/Fat_Dissolving.png.media";
-import peptides from "@/assets/treatments/Peptides.png.media";
-import bodyContour from "@/assets/treatments/Body_Contouring.png.media";
-import ivTherapy from "@/assets/treatments/IV_Therapy.jpg";
 
-const IMAGES: Record<string, string> = {
-  "fat-melting": fatMelting.url,
-  "skin-tightening": skinTight.url,
-  "anti-aging": antiAging.url,
-  "muscle-toning": muscleToning.url,
-  "breast-filler": breastFiller.url,
-  "butt-filler": buttFiller.url,
-  "cavitation": cavitation.url,
-  "lymphatic-drainage": lymphatic.url,
-  "slimming-injections": slimming.url,
-  "peptides": peptides.url,
-  "body-contouring": bodyContour.url,
-  "iv-therapy": ivTherapy,
-};
 
 export const Route = createFileRoute("/services/$slug")({
   loader: ({ params }) => {
@@ -53,7 +28,7 @@ export const Route = createFileRoute("/services/$slug")({
     const lead = (content.tagline || service.desc).replace(/\.$/, "");
     const desc = `${lead}. Consultation-led ${service.name.toLowerCase()} at Melt Elite Aesthetics in El Dorado, Trinidad. Book a consultation.`;
     const path = `/services/${service.slug}`;
-    const image = IMAGES[service.slug];
+    const image = SERVICE_IMAGES[service.slug];
     return {
       meta: [
         { title },
@@ -111,7 +86,7 @@ export const Route = createFileRoute("/services/$slug")({
 function ServiceDetail() {
   const { service, content } = Route.useLoaderData();
   const c: ServiceContent = content;
-  const image = IMAGES[service.slug];
+  const image = SERVICE_IMAGES[service.slug];
 
   return (
     <Section>
@@ -126,8 +101,32 @@ function ServiceDetail() {
           </div>
         )}
 
+        {CONSENT_REQUIRED.has(service.slug) && (
+          <div className="mt-8 rounded-2xl border border-gold/40 bg-cream/60 p-5 text-sm text-ink leading-relaxed">
+            <p className="font-medium">Consultation and signed consent required</p>
+            <p className="mt-1 text-taupe">This treatment starts with a consultation and health screening. If it is suitable for you, we go through the benefits, risks and alternatives together and you sign a consent form before your first session. The information on this page is general and is not medical advice.</p>
+          </div>
+        )}
+
         <Prose title="Overview" body={c.overview} />
         <Prose title="How it works" body={c.howItWorks} />
+        {c.options && c.options.length > 0 && (
+          <div className="mt-10">
+            <h2 className="text-2xl text-ink">Options and use cases</h2>
+            <div className="mt-4 grid gap-4">
+              {c.options.map((o) => (
+                <div key={o.name} className="rounded-2xl border border-border/60 bg-background p-5">
+                  <h3 className="text-lg text-ink">{o.name}</h3>
+                  <p className="mt-1 text-taupe leading-relaxed">{o.summary}</p>
+                  <ul className="mt-3 space-y-1 text-taupe leading-relaxed list-disc list-inside">
+                    {o.useCases.map((u) => <li key={u}>{u}</li>)}
+                  </ul>
+                  {o.note && <p className="mt-3 text-sm text-taupe italic">{o.note}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         <List title="Benefits" items={c.benefits} />
         <List title="Ideal for" items={c.idealFor} />
         <Prose title="What to expect" body={c.whatToExpect} />
