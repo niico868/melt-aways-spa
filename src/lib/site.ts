@@ -110,34 +110,6 @@ export const SERVICES = [
 /** Treatments added in Dec 2026, flagged "New" on cards and spotlighted on the homepage. */
 export const NEW_SERVICES = new Set(["morpheus8", "vampire-facial", "micro-needling", "slimming-injections", "peptides"]);
 
-/** How the services page groups treatments. Every SERVICES slug must appear once. */
-export const SERVICE_COLLECTIONS = [
-  {
-    id: "body",
-    name: "Body Sculpting",
-    line: "Melt, tone and smooth stubborn areas without surgery.",
-    slugs: ["fat-melting", "cavitation", "muscle-toning", "body-contouring", "skin-tightening", "lymphatic-drainage"],
-  },
-  {
-    id: "skin",
-    name: "Skin Renewal",
-    line: "Firmer, smoother, brighter-looking skin, built session by session.",
-    slugs: ["morpheus8", "vampire-facial", "micro-needling", "anti-aging"],
-  },
-  {
-    id: "shape",
-    name: "Shape & Volume",
-    line: "Consultation-led enhancement for curves and balance.",
-    slugs: ["butt-filler", "breast-filler"],
-  },
-  {
-    id: "wellness",
-    name: "Inner Wellness",
-    line: "Medically screened support from the inside out.",
-    slugs: ["slimming-injections", "peptides", "iv-therapy"],
-  },
-] as const;
-
 export const PACKAGES = [
   { name: "Sculpt & Smooth", desc: "A contouring-focused journey for clients targeting stubborn areas with a smoother finish.", bestFor: "First-time body-contouring clients", includes: ["Cavitation", "Lymphatic Drainage", "Skin Tightening"] },
   { name: "Melt & Tighten", desc: "A combined plan that pairs fat-melting treatments with skin tightening for a more defined silhouette.", bestFor: "Clients seeking definition + firmness", includes: ["Fat Melting", "Skin Tightening", "Body-Contouring"] },
