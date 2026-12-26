@@ -124,7 +124,7 @@ function Booking() {
 
   if (done) {
     return (
-      <Section className="max-w-2xl text-center">
+      <Section className="!max-w-2xl text-center">
         <div className="w-16 h-16 rounded-full bg-blush text-primary flex items-center justify-center mx-auto"><Check className="w-7 h-7" /></div>
         <Eyebrow>Booked</Eyebrow>
         <h1 className="text-3xl lg:text-5xl font-light text-ink">You're booked in.</h1>
@@ -163,7 +163,7 @@ function Booking() {
   const inputCls = "mt-2 w-full rounded-2xl border border-input bg-cream/40 px-4 py-3 outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/40 transition";
 
   return (
-    <Section className="max-w-3xl">
+    <Section className="!max-w-3xl">
       <div className="text-center mb-12 bg-cream rounded-3xl px-6 py-10 border border-border/60">
         <Eyebrow>Book Online</Eyebrow>
         <h1 className="text-4xl lg:text-5xl font-light text-ink">Book your consultation.</h1>
