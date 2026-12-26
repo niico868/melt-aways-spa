@@ -1,0 +1,53 @@
+/* OrbUI design tokens, mapped to the Melt Elite Aesthetics palette. Only the ones the booking card uses. */
+@theme inline {
+  --color-fg: var(--ink);
+  --color-fg-tertiary: var(--taupe);
+  --color-fg-muted: var(--taupe);
+  --color-fill: color-mix(in oklab, var(--blush) 45%, transparent);
+  --color-fill-strong: color-mix(in oklab, var(--rose) 55%, var(--cream));
+  --color-fill-contrast: var(--primary);
+  --color-chip: var(--cream);
+  --color-chip-hover: var(--blush);
+  --color-well: var(--cream);
+  --color-btn-solid: var(--primary);
+  --color-btn-solid-fg: var(--primary-foreground);
+  --color-skeleton: var(--blush);
+  --color-line-strong: var(--gold);
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1.45;
+  --text-md: 0.9375rem;
+  --text-md--line-height: 1.6;
+
+  --radius-control: 0.875rem;
+  --radius-button: 9999px;
+  --radius-card: 1.75rem;
+  --radius-item: 0.625rem;
+
+  --spacing-icon: 1rem;
+  --spacing-icon-sm: 0.875rem;
+}
+
+:root {
+  --disabled-opacity: 0.4;
+  --shimmer-base: var(--taupe);
+  --shimmer-highlight: var(--gold);
+}
+
+@utility transition-ui {
+  transition-property: color, background-color, border-color, box-shadow, opacity, scale;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+@utility press {
+  &:active:not(:disabled) {
+    scale: 0.97;
+  }
+}
+@utility btn-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  &:hover {
+    opacity: 0.9;
+  }
+}

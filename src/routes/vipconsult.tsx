@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Crown, Phone, Check, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 import { Section } from "@/components/Section";
+import { SalonTimeCard } from "@/components/SalonTimeCard";
 import { SITE, waLink } from "@/lib/site";
 import { postEnquiry } from "@/lib/booking-api";
+import { salonToday } from "@/lib/booking-slots";
 import {
   VIP_GOALS, VIP_AREAS, VIP_HEALTH_QUESTIONS,
   emptyVipForm, validateVipStep,
@@ -72,6 +74,9 @@ function YesNoGroup({
   );
 }
 
+/** Shown on the time card only: the team confirms the real consultation time. */
+const VIP_CONSULT_MIN = 60;
+
 const DRAFT_KEY = "mea_vip_draft_v1";
 
 function CheckGroup({
@@ -117,8 +122,16 @@ function VipConsultPage() {
       const raw = localStorage.getItem(DRAFT_KEY);
       if (!raw) return;
       const d = JSON.parse(raw) as { f?: Partial<VipFormState>; step?: number };
-      if (d.f) setF((p) => ({ ...p, ...d.f, health: {}, health_other: "" }));
-      if (typeof d.step === "number") setStep(Math.min(Math.max(1, d.step), 2)); // health is never restored
+      let stale = false;
+      if (d.f) {
+        // A time picked days ago may have passed: ask again rather than send it
+        stale = !d.f.preferred_time || !d.f.preferred_date || d.f.preferred_date <= salonToday();
+        setF((p) => ({
+          ...p, ...d.f, health: {}, health_other: "",
+          ...(stale && { preferred_date: "", preferred_time: "" }),
+        }));
+      }
+      if (typeof d.step === "number") setStep(stale ? 1 : Math.min(Math.max(1, d.step), 2)); // health is never restored
       setRestored(true);
     } catch { /* storage blocked or bad data: start fresh */ }
   }, []);
@@ -350,17 +363,16 @@ function VipConsultPage() {
                       <Err msg={errors.preferred_contact} />
                     </div>
                   </div>
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <div>
-                      <Label htmlFor="preferred_date">Preferred consultation date *</Label>
-                      <input id="preferred_date" type="date" className={field} value={f.preferred_date} onChange={(e) => set("preferred_date", e.target.value)} />
-                      <Err msg={errors.preferred_date} />
-                    </div>
-                    <div>
-                      <Label htmlFor="preferred_time">Preferred time (optional)</Label>
-                      <input id="preferred_time" type="time" className={field} value={f.preferred_time} onChange={(e) => set("preferred_time", e.target.value)} />
-                      <Err msg={errors.preferred_time} />
-                    </div>
+                  <div role="group" aria-labelledby="preferred_time_label">
+                    <p id="preferred_time_label" className="mb-1.5 text-sm font-medium text-ink">Preferred consultation time *</p>
+                    <SalonTimeCard
+                      key={restored ? "restored" : "new"}
+                      durationMin={VIP_CONSULT_MIN}
+                      value={f.preferred_date && f.preferred_time ? { date: f.preferred_date, time: f.preferred_time } : null}
+                      onChange={(v) => setF((p) => ({ ...p, preferred_date: v?.date ?? "", preferred_time: v?.time ?? "" }))}
+                      note="Slide the block. We'll contact you to confirm."
+                    />
+                    <Err msg={errors.preferred_date} />
                   </div>
                 </div>
               </div>

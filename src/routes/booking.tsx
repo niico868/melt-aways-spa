@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarPlus, Check, Home, Loader2, MapPin, MessageCircle } from "lucide-react";
 import { Section, Eyebrow } from "@/components/Section";
-import { Calendar } from "@/components/ui/calendar";
+import { AnswerCard, AnswerHead } from "@/components/orbui/answer-card";
+import { SalonTimeCard, type SalonTime } from "@/components/SalonTimeCard";
 import { SITE, waLink } from "@/lib/site";
-import {
-  availableSlots, describeHours, formatTime, googleCalendarUrl, isDateDisabled, nextOpenDate, toIso, type Busy,
-} from "@/lib/booking-slots";
+import { describeHours, formatTime, googleCalendarUrl, toIso } from "@/lib/booking-slots";
+import { DEFAULT_HOURS, type SalonHours } from "@/lib/booking-week";
 
 import { BOOKING_API_URL, EMAIL_ERROR, isValidEmail, normalizeServiceName } from "@/lib/booking-api";
 
@@ -25,32 +25,26 @@ export const Route = createFileRoute("/booking")({
 });
 
 type Service = { id: string; name: string; category: string; price: number; duration_min: number };
-type Hours = { days: number[]; open: string; close: string; utc_offset?: string };
 
-const ymd = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const priceText = (s: Service) =>
+  Number(s.price) > 0 ? `TT$${Number(s.price).toLocaleString("en-US")}` : "Price on consultation";
 const prettyDate = (date: string) =>
   new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 function Booking() {
   const { service: preselect } = Route.useSearch();
   const [services, setServices] = useState<Service[]>([]);
-  const [hours, setHours] = useState<Hours>({ days: [2, 3, 4, 5, 6], open: "10:00", close: "16:00" });
+  const [hours, setHours] = useState<SalonHours>(DEFAULT_HOURS);
   const [loadErr, setLoadErr] = useState(false);
   const [serviceId, setServiceId] = useState("");
-  const [date, setDate] = useState<string>("");
-  const [busy, setBusy] = useState<Busy[]>([]);
-  const [closed, setClosed] = useState(false);
-  const [loadingDay, setLoadingDay] = useState(false);
-  const [time, setTime] = useState("");
+  const [slot, setSlot] = useState<SalonTime | null>(null);
+  // Bumped when someone else takes the chosen time, so the card reads the calendar again
+  const [refresh, setRefresh] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState<{ service: string; date: string; time: string; durationMin: number } | null>(null);
-  // Open the calendar on the month of the next open day (at month end the
-  // current month can be entirely greyed out).
-  const [month, setMonth] = useState<Date>(() => new Date(`${nextOpenDate([2, 3, 4, 5, 6])}T12:00:00`));
-  const dateStepRef = useRef<HTMLDivElement>(null);
   const timeStepRef = useRef<HTMLDivElement>(null);
+  const detailsRef = useRef<HTMLDivElement>(null);
   const errorRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
@@ -58,10 +52,7 @@ function Booking() {
       .then((d) => {
         const list: Service[] = d.services ?? [];
         setServices(list);
-        if (d.hours) {
-          setHours((h) => ({ ...h, ...d.hours }));
-          if (Array.isArray(d.hours.days)) setMonth(new Date(`${nextOpenDate(d.hours.days)}T12:00:00`));
-        }
+        if (d.hours) setHours((h) => ({ ...h, ...d.hours }));
         if (preselect) {
           const target = normalizeServiceName(preselect);
           const match = list.find((s) => normalizeServiceName(s.name) === target);
@@ -71,29 +62,14 @@ function Booking() {
       .catch(() => setLoadErr(true));
   }, [preselect]);
 
-  const loadDay = useCallback(async (d: string) => {
-    setLoadingDay(true);
-    try {
-      const r = await fetch(`${BOOKING_API_URL}?date=${d}`);
-      const j = await r.json();
-      setBusy(j.busy ?? []);
-      setClosed(!!j.closed);
-    } catch {
-      setBusy([]); setClosed(true);
-    } finally { setLoadingDay(false); }
-  }, []);
-
-  useEffect(() => { if (date) { setTime(""); loadDay(date); } }, [date, loadDay]);
-
   // Bring an error into view (it sits under the form, often off-screen on phones).
   useEffect(() => {
     if (error) errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [error]);
 
-  // Gently move to the next step once a choice is made, so phone users aren't
-  // left scrolling past the whole service list to find the calendar.
-  const nudge = (el: HTMLElement | null) =>
-    requestAnimationFrame(() => el?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+  // Bring the next step into view once the answered card has folded.
+  const nudge = (ref: React.RefObject<HTMLDivElement | null>) =>
+    setTimeout(() => ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 380);
 
   const grouped = useMemo(() => {
     const g: Record<string, Service[]> = {};
@@ -101,14 +77,11 @@ function Booking() {
     return g;
   }, [services]);
   const service = services.find((s) => s.id === serviceId);
-  const slots = useMemo(() => (date && service && !closed
-    ? availableSlots({ date, durationMin: service.duration_min, busy, open: hours.open, close: hours.close })
-    : []), [date, service, busy, closed, hours]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
-    if (!service || !date || !time) { setError("Please choose a service, date and time."); return; }
+    if (!service || !slot) { setError("Please choose a treatment and a time."); return; }
     const f = new FormData(e.currentTarget);
     if (!isValidEmail(String(f.get("email") || ""))) { setError(EMAIL_ERROR); return; }
     setSubmitting(true);
@@ -128,16 +101,16 @@ function Booking() {
           mk_hp: String(f.get("mk_hp") || ""),
           service_id: service.id,
           service_name: service.name,
-          starts_at: toIso(date, time),
+          starts_at: toIso(slot.date, slot.time),
         }),
       });
       if (r.status === 201) {
-        setDone({ service: service.name, date, time, durationMin: service.duration_min });
+        setDone({ service: service.name, ...slot, durationMin: service.duration_min });
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else if (r.status === 409) {
         setError("Sorry, that time was just taken. Please pick another time.");
-        setTime("");
-        await loadDay(date);
+        setSlot(null);
+        setRefresh((n) => n + 1);
       } else if (r.status === 400) {
         const j = await r.json().catch(() => ({}));
         setError(j.error || j.message || "Please check your details and try again.");
@@ -201,84 +174,75 @@ function Booking() {
         <p className="mt-3 text-sm text-ink/60 max-w-xl mx-auto">{describeHours(hours)}</p>
       </div>
 
-      <form onSubmit={onSubmit} className="bg-background rounded-3xl border border-border/60 card-shadow p-7 lg:p-10 space-y-8">
-        <div>
-          <label className="text-sm font-medium text-ink">1. Choose a service <span className="text-primary">*</span></label>
-          {loadErr ? (
-            <p className="mt-2 text-sm text-destructive">We couldn't load services. Please call the salon at {SITE.phone}.</p>
-          ) : services.length === 0 ? (
-            <p className="mt-2 text-sm text-taupe inline-flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading services…</p>
-          ) : (
-            <div className="mt-3 space-y-5">
+      <div className="space-y-4">
+        {loadErr ? (
+          <p role="alert" className="rounded-card border border-border/60 bg-card p-6 text-ink card-shadow">
+            We couldn't load our treatments just now. Please call or WhatsApp us at {SITE.phone} to book.
+          </p>
+        ) : (
+          <AnswerCard
+            label="Choose a treatment"
+            done={!!service}
+            summary={service?.name ?? ""}
+            detail={service ? `${service.duration_min} min · ${priceText(service)}` : undefined}
+            onChange={() => { setServiceId(""); setSlot(null); setError(""); }}
+          >
+            <AnswerHead ready={services.length > 0} action="searching" doing="Loading treatments" note="Pick the one you're most interested in.">
+              What would you like to book?
+            </AnswerHead>
+            <div className="space-y-5 px-1 pb-2 sm:px-3">
               {Object.entries(grouped).map(([cat, list]) => (
                 <div key={cat}>
-                  <p className="text-xs uppercase tracking-[0.2em] text-primary mb-2">{cat}</p>
-                  <div className="grid sm:grid-cols-2 gap-2">
+                  <p className="mb-2 px-2 text-xs uppercase tracking-[0.2em] text-primary">{cat}</p>
+                  <div className="grid gap-2 sm:grid-cols-2">
                     {list.map((s) => (
-                      <button type="button" key={s.id} aria-pressed={serviceId === s.id}
-                        onClick={() => { setServiceId(s.id); setTime(""); nudge(date ? timeStepRef.current : dateStepRef.current); }}
-                        className={`text-left rounded-2xl border px-4 py-3 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${serviceId === s.id ? "bg-blush border-primary" : "bg-cream/40 border-input hover:border-primary/50"}`}>
-                        <span className="block text-ink font-medium">{s.name}</span>
-                        <span className="block text-sm text-taupe">{Number(s.price) > 0 ? `TT$${Number(s.price).toLocaleString()}` : "Price on consultation"} · {s.duration_min} min</span>
+                      <button type="button" key={s.id}
+                        onClick={() => { setServiceId(s.id); setSlot(null); nudge(timeStepRef); }}
+                        className="press transition-ui rounded-control bg-chip px-4 py-3 text-left outline-none hover:bg-chip-hover focus-visible:ring-2 focus-visible:ring-primary">
+                        <span className="block font-medium text-ink">{s.name}</span>
+                        <span className="block text-sm text-taupe">{priceText(s)} · {s.duration_min} min</span>
                       </button>
                     ))}
                   </div>
                 </div>
               ))}
             </div>
-          )}
-        </div>
+          </AnswerCard>
+        )}
 
-        <div className="grid md:grid-cols-2 gap-6">
-          <div ref={dateStepRef} className="scroll-mt-24">
-            <label className="text-sm font-medium text-ink">2. Pick a date <span className="text-primary">*</span></label>
-            <Calendar
-              mode="single"
-              selected={date ? new Date(`${date}T12:00:00`) : undefined}
-              month={month}
-              onMonthChange={setMonth}
-              onSelect={(d) => { if (d) { setDate(ymd(d)); nudge(timeStepRef.current); } }}
-              disabled={(d: Date) => isDateDisabled(ymd(d), hours.days)}
-              className="mt-2 rounded-2xl border border-input bg-cream/40 pointer-events-auto"
-            />
+        {service && (
+          <div ref={timeStepRef} className="scroll-mt-28">
+            <SalonTimeCard key={service.id} durationMin={service.duration_min} hours={hours} value={slot} refresh={refresh}
+              onChange={(next) => { setSlot(next); if (next) { setError(""); nudge(detailsRef); } }} />
           </div>
-          <div ref={timeStepRef} className="scroll-mt-24">
-            <label className="text-sm font-medium text-ink">3. Pick a time <span className="text-primary">*</span></label>
-            <div className="mt-2">
-              {!service ? <p className="text-sm text-taupe">Choose a service first.</p>
-                : !date ? <p className="text-sm text-taupe">Choose a date.</p>
-                : loadingDay ? <p className="text-sm text-taupe inline-flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Checking times…</p>
-                : slots.length === 0 ? <p className="text-sm text-ink">Sorry, {prettyDate(date)} is fully booked. Please choose another day.</p>
-                : (
-                  <div className="grid grid-cols-3 gap-2">
-                    {slots.map((t) => (
-                      <button type="button" key={t} aria-pressed={time === t} onClick={() => setTime(t)}
-                        className={`rounded-xl border px-2 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${time === t ? "bg-primary text-primary-foreground border-primary" : "bg-cream/40 border-input hover:border-primary/50"}`}>
-                        {formatTime(t)}
-                      </button>
-                    ))}
-                  </div>
-                )}
-            </div>
+        )}
+
+        {error && !slot && <p ref={errorRef} role="alert" className="px-2 text-sm text-destructive scroll-mt-28">{error}</p>}
+
+        {/* Stays mounted while the time is being changed, so typed details are never lost */}
+        {service && (
+          <div ref={detailsRef} hidden={!slot} className="scroll-mt-28 rounded-card border border-border/60 bg-card p-6 card-shadow sm:p-8">
+            <h2 className="text-3xl font-light text-ink">Your details</h2>
+            <form onSubmit={onSubmit} className="mt-5 space-y-6">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div><label htmlFor="bk-name" className="text-sm font-medium text-ink">Full name <span className="text-primary">*</span></label><input id="bk-name" name="name" required minLength={2} maxLength={100} autoComplete="name" className={inputCls} /></div>
+                <div><label htmlFor="bk-phone" className="text-sm font-medium text-ink">Phone / WhatsApp <span className="text-primary">*</span></label><input id="bk-phone" name="phone" type="tel" required autoComplete="tel" inputMode="tel" className={inputCls} /></div>
+                <div className="sm:col-span-2"><label htmlFor="bk-email" className="text-sm font-medium text-ink">Email <span className="text-primary">*</span> <span className="font-normal text-taupe">(we'll email your confirmation here)</span></label><input id="bk-email" name="email" type="email" required autoComplete="email" inputMode="email" className={inputCls} /></div>
+                <div className="sm:col-span-2"><label htmlFor="bk-notes" className="text-sm font-medium text-ink">Anything we should know? <span className="font-normal text-taupe">(optional)</span></label><textarea id="bk-notes" name="notes" rows={3} maxLength={500} className={inputCls} /></div>
+              </div>
+              <input type="text" name="mk_hp" tabIndex={-1} autoComplete="off" aria-hidden="true"
+                defaultValue="" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, opacity: 0 }} />
+
+              {error && slot && <p ref={errorRef} role="alert" className="text-sm text-destructive scroll-mt-28">{error}</p>}
+
+              <button type="submit" disabled={submitting}
+                className="btn-primary transition-ui inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-4 font-medium soft-shadow outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60 sm:w-auto">
+                {submitting && <Loader2 className="w-4 h-4 animate-spin" />} Book Appointment
+              </button>
+            </form>
           </div>
-        </div>
-
-        <div className="grid sm:grid-cols-2 gap-5">
-          <div><label htmlFor="bk-name" className="text-sm font-medium text-ink">Full name <span className="text-primary">*</span></label><input id="bk-name" name="name" required autoComplete="name" className={inputCls} /></div>
-          <div><label htmlFor="bk-phone" className="text-sm font-medium text-ink">Phone / WhatsApp <span className="text-primary">*</span></label><input id="bk-phone" name="phone" type="tel" required autoComplete="tel" inputMode="tel" className={inputCls} /></div>
-          <div className="sm:col-span-2"><label htmlFor="bk-email" className="text-sm font-medium text-ink">Email <span className="text-primary">*</span> <span className="text-taupe font-normal">(we'll email your confirmation here)</span></label><input id="bk-email" name="email" type="email" required autoComplete="email" inputMode="email" className={inputCls} /></div>
-          <div className="sm:col-span-2"><label htmlFor="bk-notes" className="text-sm font-medium text-ink">Anything we should know? <span className="text-taupe font-normal">(optional)</span></label><textarea id="bk-notes" name="notes" rows={3} className={inputCls} /></div>
-        </div>
-        <input type="text" name="mk_hp" tabIndex={-1} autoComplete="off" aria-hidden="true"
-          defaultValue="" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, opacity: 0 }} />
-
-        {error && <p ref={errorRef} role="alert" className="text-sm text-destructive scroll-mt-24">{error}</p>}
-
-        <button type="submit" disabled={submitting}
-          className="rounded-full bg-primary text-primary-foreground px-7 py-4 font-medium soft-shadow hover:opacity-90 transition disabled:opacity-60 inline-flex items-center gap-2">
-          {submitting && <Loader2 className="w-4 h-4 animate-spin" />} Book Appointment
-        </button>
-      </form>
+        )}
+      </div>
     </Section>
   );
 }

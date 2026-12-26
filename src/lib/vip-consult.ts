@@ -185,7 +185,7 @@ export function validateVipStep(step: number, f: VipFormState): Record<string, s
     if (d.length < 7 || d.length > 15) e.phone = "Please enter a valid phone number.";
     if (!EMAIL_RE.test(f.email.trim())) e.email = "Please enter a valid email address.";
     if (!f.preferred_contact) e.preferred_contact = "Please choose a preferred contact method.";
-    if (!f.preferred_date) e.preferred_date = "Please choose a preferred consultation date.";
+    if (!f.preferred_date) e.preferred_date = "Please choose a time for your consultation.";
   }
   if (step === 2) {
     if (f.goals.length === 0) e.goals = "Please select at least one goal.";
